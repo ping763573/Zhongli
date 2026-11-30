@@ -1,0 +1,2917 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="charter">
+  <title>企業營運管理 BI 互動決策儀表板 — 銷售、組織與客戶多維分析</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Charter Style Tokens */
+      --background: #f7f4ec;
+      --surface-container-low: #fffdf8;
+      --surface-container: #ece5d4;
+      --surface-container-high: #e3dac4;
+
+      --on-surface: #1c1f26;
+      --on-surface-variant: #4f5360;
+
+      --outline: #b08d57;
+      --outline-variant: #d9cfb8;
+
+      --primary: #14213d;
+      --on-primary: #f7f4ec;
+      --primary-container: #e3e6ee;
+      --on-primary-container: #14213d;
+      --secondary: #2d5a4a;
+      --tertiary: #8a6a35;
+      --error: #9b2c2c;
+      --on-error: #f7f4ec;
+
+      --data-1: #14213d;
+      --data-2: #8a6a35;
+      --data-3: #2d5a4a;
+      --data-4: #5b7aa0;
+      --data-5: #7d4e57;
+      --data-context: #c2bba9;
+
+      --font-headline: 'Noto Serif TC', 'Libre Caslon Text', serif;
+      --font-body: 'Noto Sans TC', 'Inter', sans-serif;
+      --font-label: 'IBM Plex Mono', 'Noto Sans TC', monospace;
+
+      --rounded: 0.125rem;
+      --rounded-lg: 0.125rem;
+      --rounded-full: 0.125rem;
+
+      --brass-rule: 2px solid var(--outline);
+      --hairline: 1px solid var(--outline-variant);
+      --leaf-underline: 0 1px 0 var(--outline-variant);
+
+      /* 2. Shared Foundation Tokens */
+      --positive: #2d5a4a;
+      --warning: #9a6700;
+      --warning-bg: #fdf4e1;
+      --error-bg: #fbeaea;
+      --positive-bg: #e8f2ee;
+      --focus: #14213d;
+      --on-navy-muted: color-mix(in srgb, var(--on-primary) 78%, var(--primary));
+      --brass-on-navy: color-mix(in srgb, var(--outline) 78%, var(--on-primary));
+      --navy-surface-hover: color-mix(in srgb, var(--on-primary) 10%, var(--primary));
+
+      /* Dashboard Type Scale */
+      --display-size: clamp(1.65rem, 1.35rem + 1.1vw, 2.2rem);
+      --headline-size: clamp(1.18rem, 1.05rem + 0.45vw, 1.42rem);
+      --subhead-size: clamp(1rem, 0.95rem + 0.2vw, 1.125rem);
+      --body-size: clamp(0.875rem, 0.85rem + 0.12vw, 0.9375rem);
+      --label-size: 0.75rem;
+
+      /* Spacing Scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.25rem;
+      --space-2xl: 3.5rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 400ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+    .title-band :focus-visible {
+      outline: 2px solid var(--brass-on-navy);
+      outline-offset: 2px;
+    }
+
+    /* Dark Navy Title & Nav Band (Charter Treatment #1) */
+    .title-band {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-bottom: 3px solid var(--outline);
+      padding: var(--space-lg) var(--space-lg) var(--space-md);
+    }
+    .title-band-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .title-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      border-bottom: 1px solid color-mix(in srgb, var(--outline) 45%, transparent);
+    }
+    .title-kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--brass-on-navy);
+      letter-spacing: 0.04em;
+      margin-bottom: var(--space-xs);
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .title-band h1 {
+      font-family: var(--font-headline);
+      font-weight: 400;
+      font-size: var(--display-size);
+      line-height: 1.15;
+      margin: 0;
+      color: var(--on-primary);
+    }
+    .title-band .lede {
+      margin: var(--space-xs) 0 0;
+      color: var(--on-navy-muted);
+      font-size: var(--body-size);
+      max-width: 65ch;
+    }
+    .header-meta-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .navy-stat-chip {
+      border: 1px solid color-mix(in srgb, var(--outline) 65%, transparent);
+      background: var(--navy-surface-hover);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      font-size: var(--label-size);
+      color: var(--on-primary);
+      display: flex;
+      flex-direction: column;
+      min-width: 112px;
+    }
+    .navy-stat-chip .chip-lbl {
+      color: var(--brass-on-navy);
+      font-size: 0.7rem;
+    }
+    .navy-stat-chip .chip-val {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.95rem;
+    }
+
+    /* Section Navigation inside Dark Band */
+    .nav-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .nav-btn {
+      background: transparent;
+      color: var(--on-navy-muted);
+      border: 1px solid transparent;
+      border-bottom: 2px solid transparent;
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      transition: color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .nav-btn:hover {
+      color: var(--on-primary);
+      background: var(--navy-surface-hover);
+    }
+    .nav-btn.is-active {
+      color: var(--on-primary);
+      border-bottom: 2px solid var(--brass-on-navy);
+      font-weight: 600;
+    }
+    .nav-status {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--brass-on-navy);
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Main Page Grid */
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1380px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Global Slicer Bar */
+    .slicer-panel {
+      background: var(--surface-container-low);
+      border-top: var(--brass-rule);
+      border-bottom: var(--hairline);
+      box-shadow: var(--leaf-underline);
+      padding: var(--space-md) var(--space-lg);
+      border-radius: var(--rounded-lg);
+    }
+    .slicer-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--hairline);
+    }
+    .slicer-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .active-filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      align-items: center;
+    }
+    .filter-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      border: 1px solid var(--outline);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-size: var(--label-size);
+      padding: 0.2rem 0.5rem;
+      border-radius: var(--rounded);
+      font-weight: 500;
+    }
+    .filter-tag button {
+      background: transparent;
+      border: none;
+      color: var(--primary);
+      cursor: pointer;
+      padding: 0 2px;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .slicer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(175px, 100%), 1fr));
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .control-group label {
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface-variant);
+    }
+    .control-select, .control-input {
+      height: 44px;
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      padding: 0 var(--space-md);
+      font-size: var(--body-size);
+      width: 100%;
+      transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .control-select {
+      padding-right: var(--space-lg);
+    }
+    .control-select:hover, .control-input:hover {
+      border-color: var(--outline);
+    }
+    .control-select:focus, .control-input:focus {
+      border-color: var(--primary);
+      background: var(--surface-container-low);
+    }
+
+    /* Buttons */
+    .btn {
+      height: 44px;
+      padding: 0 var(--space-md);
+      border-radius: var(--rounded);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      white-space: nowrap;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border: 1px solid var(--primary);
+    }
+    .btn-primary:hover {
+      background: color-mix(in srgb, var(--primary) 85%, var(--on-surface));
+    }
+    .btn-secondary {
+      background: transparent;
+      color: var(--primary);
+      border: 1px solid var(--primary);
+    }
+    .btn-secondary:hover {
+      background: var(--primary-container);
+    }
+    .btn-sm {
+      height: 36px;
+      min-height: 36px;
+      padding: 0 var(--space-sm);
+      font-size: 0.8125rem;
+    }
+
+    /* Section Headings (Charter Treatment #5) */
+    .section-block {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .section-head {
+      border-top: var(--brass-rule);
+      padding-top: var(--space-md);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-sm);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+    .section-head-title {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .section-kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      font-weight: 600;
+    }
+    .section-head h2 {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--headline-size);
+      margin: 0;
+      color: var(--on-surface);
+      line-height: 1.25;
+    }
+    .section-desc {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* KPI Figure Cards (Charter Treatments #3 & #4) */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .figure-card {
+      background: var(--surface-container-low);
+      border-top: var(--brass-rule);
+      border-left: var(--hairline);
+      border-right: var(--hairline);
+      border-bottom: var(--hairline);
+      box-shadow: var(--leaf-underline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+    .figure-card.is-alert {
+      border-top-color: var(--error);
+    }
+    .figure-label {
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .figure-value {
+      font-family: var(--font-headline);
+      font-weight: 400;
+      font-size: clamp(1.5rem, 1.3rem + 0.8vw, 2rem);
+      font-variant-numeric: tabular-nums lining-nums;
+      color: var(--on-surface);
+      line-height: 1.15;
+    }
+    .figure-sub {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      font-variant-numeric: tabular-nums;
+    }
+    .figure-delta {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      margin-top: var(--space-xs);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 6px;
+      border-radius: var(--rounded);
+      width: fit-content;
+    }
+    .delta-pos { color: var(--positive); background: var(--positive-bg); }
+    .delta-neg { color: var(--error); background: var(--error-bg); }
+    .delta-warn { color: var(--warning); background: var(--warning-bg); }
+    .delta-neutral { color: var(--tertiary); background: var(--surface-container); }
+
+    /* Analytical Panels */
+    .grid-2col {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+    }
+    .grid-2col-equal {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+    }
+    .grid-asym-rev {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+      gap: var(--space-lg);
+    }
+    .panel-card {
+      container-type: inline-size;
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-top: var(--brass-rule);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-sm);
+    }
+    .panel-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .panel-subtitle {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin: 2px 0 0;
+    }
+    .panel-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .tab-pill {
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      color: var(--on-surface-variant);
+      padding: 0.3rem 0.65rem;
+      min-height: 36px;
+      font-size: var(--label-size);
+      font-weight: 500;
+      border-radius: var(--rounded);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .tab-pill:hover {
+      border-color: var(--outline);
+      color: var(--on-surface);
+    }
+    .tab-pill.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    /* Chart containers: explicit min-height required */
+    .chart-box {
+      position: relative;
+      width: 100%;
+      min-height: 290px;
+      height: 290px;
+    }
+    .chart-box-tall {
+      position: relative;
+      width: 100%;
+      min-height: 340px;
+      height: 340px;
+    }
+    .chart-box-sm {
+      position: relative;
+      width: 100%;
+      min-height: 240px;
+      height: 240px;
+    }
+
+    /* Callout Insight Strip */
+    .insight-strip {
+      background: var(--surface-container);
+      border-left: 3px solid var(--outline);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.84rem;
+      color: var(--on-surface);
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      align-items: center;
+    }
+    .insight-strip strong { color: var(--primary); }
+
+    /* Tables (Charter style) */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-bottom: var(--hairline);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+    thead th {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      font-weight: 600;
+      font-size: var(--label-size);
+      text-align: left;
+      padding: 0.6rem 0.65rem;
+      border-bottom: 1.5px solid var(--outline);
+      white-space: nowrap;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+    thead th.num, tbody td.num, tfoot td.num {
+      text-align: right;
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+    tbody td {
+      padding: 0.55rem 0.65rem;
+      border-bottom: var(--hairline);
+      color: var(--on-surface);
+      vertical-align: middle;
+    }
+    tbody tr.clickable-row {
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    tbody tr.clickable-row:hover {
+      background: var(--surface-container);
+    }
+    tbody tr.is-selected {
+      background: var(--primary-container);
+      font-weight: 600;
+    }
+    tfoot td {
+      padding: 0.65rem;
+      border-top: var(--brass-rule);
+      background: var(--surface-container);
+      font-weight: 700;
+    }
+    .sort-btn {
+      background: transparent;
+      border: none;
+      color: inherit;
+      font-weight: inherit;
+      font-size: inherit;
+      cursor: pointer;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .sort-btn.num-sort {
+      justify-content: flex-end;
+      width: 100%;
+    }
+
+    /* Badges & Bars */
+    .code-badge {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      padding: 2px 6px;
+      border: 1px solid var(--outline-variant);
+      background: var(--background);
+      border-radius: var(--rounded);
+      white-space: nowrap;
+    }
+    .dept-badge {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline);
+      color: var(--primary);
+      background: var(--primary-container);
+      white-space: nowrap;
+    }
+    .heat-cell {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .mini-bar-track {
+      width: 72px;
+      height: 6px;
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      overflow: hidden;
+      display: inline-block;
+      vertical-align: middle;
+      margin-left: 6px;
+    }
+    .mini-bar-fill {
+      height: 100%;
+      background: var(--primary);
+    }
+
+    /* Drill-down 3-column Explorer */
+    .drill-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1.4fr);
+      gap: var(--space-md);
+    }
+    .drill-col {
+      container-type: inline-size;
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-top: var(--brass-rule);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .drill-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .drill-item {
+      width: 100%;
+      text-align: left;
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-left: 3px solid transparent;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .drill-item:hover {
+      background: var(--surface-container);
+    }
+    .drill-item.is-selected {
+      background: var(--primary-container);
+      border-color: var(--primary);
+      border-left: 3px solid var(--primary);
+    }
+    .drill-item-main {
+      display: flex;
+      flex-direction: column;
+    }
+    .drill-item-title {
+      font-weight: 600;
+      color: var(--on-surface);
+      font-size: 0.9rem;
+    }
+    .drill-item-sub {
+      font-size: 0.76rem;
+      color: var(--on-surface-variant);
+    }
+    .drill-item-val {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--primary);
+      text-align: right;
+    }
+
+    /* Rep Profile Card */
+    .rep-profile-box {
+      background: var(--surface-container);
+      border: var(--hairline);
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: var(--space-sm);
+    }
+    .rep-stat-item {
+      display: flex;
+      flex-direction: column;
+    }
+    .rep-stat-lbl {
+      font-size: 0.72rem;
+      color: var(--on-surface-variant);
+    }
+    .rep-stat-val {
+      font-family: var(--font-label);
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+
+    /* Churn Alert Grid */
+    .churn-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .churn-card {
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-left: 3px solid var(--error);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Pagination & Toolbar */
+    .table-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: end;
+      gap: var(--space-md);
+    }
+    .search-box-wrap {
+      flex: 1 1 260px;
+      max-width: 420px;
+    }
+    .pagination-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding-top: var(--space-sm);
+    }
+
+    /* Org Summary Strip */
+    .org-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .org-chip {
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      padding: 4px 10px;
+      border-radius: var(--rounded);
+      font-size: 0.78rem;
+      color: var(--on-surface-variant);
+    }
+    .org-chip strong {
+      color: var(--on-surface);
+      font-family: var(--font-label);
+    }
+
+    /* Footer */
+    .doc-footer {
+      border-top: var(--brass-rule);
+      padding: var(--space-lg) 0 var(--space-xl);
+      color: var(--on-surface-variant);
+      font-size: 0.82rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    @container (max-width: 520px) {
+      .panel-header {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .chart-box, .chart-box-tall {
+        min-height: 250px;
+        height: 250px;
+      }
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1024px) {
+      .grid-2col, .grid-2col-equal, .grid-asym-rev, .drill-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        grid-template-columns: 1fr;
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+      .title-band {
+        padding: var(--space-md);
+      }
+      .panel-card, .slicer-panel {
+        padding: var(--space-md);
+      }
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="title-band">
+    <div class="title-band-inner">
+      <div class="title-top-row">
+        <div>
+          <div class="title-kicker">
+            <i data-lucide="bar-chart-3" style="width:15px;height:15px;" aria-hidden="true"></i>
+            <span>EXECUTIVE &amp; OPERATIONAL BI DASHBOARD · 88–90 年度營運總覽</span>
+          </div>
+          <h1>企業營運管理 BI 互動決策儀表板</h1>
+          <p class="lede">整合銷售交易明細（sales）、組織人員編制（empolee）與客戶主檔（depart），提供跨年度業績追蹤、產品世代交替、客戶結構與業務組織向下鑽取分析。</p>
+        </div>
+        <div class="header-meta-badges">
+          <div class="navy-stat-chip">
+            <span class="chip-lbl">三年累計出貨</span>
+            <span class="chip-val" id="hdr-total-qty">165,690 件</span>
+          </div>
+          <div class="navy-stat-chip">
+            <span class="chip-lbl">客戶主檔 / 活躍</span>
+            <span class="chip-val" id="hdr-cust-count">60 / 57 家</span>
+          </div>
+          <div class="navy-stat-chip">
+            <span class="chip-lbl">組織總編制 / 業務部</span>
+            <span class="chip-val" id="hdr-emp-count">97 / 20 人</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="nav-strip" aria-label="儀表板分區導航">
+        <div class="nav-links">
+          <button type="button" class="nav-btn is-active" onclick="jumpToSection('sec-executive', this)">
+            <i data-lucide="layout-dashboard" style="width:15px;height:15px;" aria-hidden="true"></i>高階決策與部門績效
+          </button>
+          <button type="button" class="nav-btn" onclick="jumpToSection('sec-trends', this)">
+            <i data-lucide="trending-up" style="width:15px;height:15px;" aria-hidden="true"></i>月度走勢與產品世代
+          </button>
+          <button type="button" class="nav-btn" onclick="jumpToSection('sec-customers', this)">
+            <i data-lucide="pie-chart" style="width:15px;height:15px;" aria-hidden="true"></i>產業結構與區域熱力
+          </button>
+          <button type="button" class="nav-btn" onclick="jumpToSection('sec-drilldown', this)">
+            <i data-lucide="git-branch" style="width:15px;height:15px;" aria-hidden="true"></i>組織下鑽與 80/20 排行
+          </button>
+          <button type="button" class="nav-btn" onclick="jumpToSection('sec-ledger', this)">
+            <i data-lucide="table" style="width:15px;height:15px;" aria-hidden="true"></i>交易明細與匯出
+          </button>
+        </div>
+        <div class="nav-status" id="global-scope-readout">
+          <span>檢視範圍：全公司（88–90年）</span>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-grid">
+    <!-- Global Multi-Dimensional Slicers -->
+    <section class="slicer-panel" aria-label="全局多維度聯動篩選器">
+      <div class="slicer-header">
+        <div class="slicer-title">
+          <i data-lucide="sliders-horizontal" style="width:17px;height:17px;" aria-hidden="true"></i>
+          <span>多維度聯動切片器（Global Slicers）</span>
+        </div>
+        <div class="active-filter-pills" id="active-filter-pills"></div>
+      </div>
+      <div class="slicer-grid">
+        <div class="control-group">
+          <label for="filter-year">交易年度</label>
+          <select id="filter-year" class="control-select" onchange="onFilterChange()">
+            <option value="ALL">全部年度（88–90年）</option>
+            <option value="88">88 年度（70,510 件）</option>
+            <option value="89">89 年度（58,370 件）</option>
+            <option value="90">90 年度（36,810 件）</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label for="filter-dept">業務部門</label>
+          <select id="filter-dept" class="control-select" onchange="onFilterChange()">
+            <option value="ALL">全部業務部門（D01–D04）</option>
+            <option value="D01">D01 業務一部</option>
+            <option value="D02">D02 業務二部</option>
+            <option value="D03">D03 業務三部</option>
+            <option value="D04">D04 業務四部</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label for="filter-cat">產品大類</label>
+          <select id="filter-cat" class="control-select" onchange="onFilterChange()">
+            <option value="ALL">全部產品線</option>
+            <option value="MB">MB 主機板系列</option>
+            <option value="SVGA">SVGA 顯示卡系列</option>
+            <option value="EIDE">EIDE 硬碟控制卡</option>
+            <option value="SCSI">SCSI 介面卡系列</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label for="filter-industry">客戶行業別</label>
+          <select id="filter-industry" class="control-select" onchange="onFilterChange()">
+            <option value="ALL">全部行業別</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label for="filter-city">縣市區域</label>
+          <select id="filter-city" class="control-select" onchange="onFilterChange()">
+            <option value="ALL">全部縣市區域</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label for="btn-reset-filters">篩選控制</label>
+          <button type="button" id="btn-reset-filters" class="btn btn-secondary" onclick="resetAllFilters()">
+            <i data-lucide="rotate-ccw" style="width:15px;height:15px;" aria-hidden="true"></i>重設全部條件
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. Executive View -->
+    <section id="sec-executive" class="section-block">
+      <div class="section-head">
+        <div class="section-head-title">
+          <span class="section-kicker">01 / EXECUTIVE VIEW · 高階管理決策視角</span>
+          <h2>全公司營運 KPI 與跨期部門績效總覽</h2>
+        </div>
+        <p class="section-desc">點選下方部門列或圖表元素可即時聯動篩選全儀表板指標</p>
+      </div>
+
+      <div class="kpi-grid">
+        <article class="figure-card">
+          <div class="figure-label">
+            <span>篩選區間總銷售量</span>
+            <i data-lucide="package" style="width:15px;height:15px;color:var(--tertiary);" aria-hidden="true"></i>
+          </div>
+          <div class="figure-value" id="kpi-total-qty">—</div>
+          <div class="figure-sub" id="kpi-year-breakdown">88年 70,510 ｜ 89年 58,370 ｜ 90年 36,810</div>
+          <div class="figure-delta delta-neutral" id="kpi-tx-count">— 筆成交明細</div>
+        </article>
+
+        <article class="figure-card">
+          <div class="figure-label">
+            <span>年度 YoY 成長率變化</span>
+            <i data-lucide="activity" style="width:15px;height:15px;color:var(--error);" aria-hidden="true"></i>
+          </div>
+          <div class="figure-value" id="kpi-yoy-main">—</div>
+          <div class="figure-sub" id="kpi-yoy-sub">89年 vs 88年：-17.2% ｜ 90年 vs 89年：-36.9%</div>
+          <div class="figure-delta delta-neg" id="kpi-yoy-badge">連續兩年動能收斂</div>
+        </article>
+
+        <article class="figure-card">
+          <div class="figure-label">
+            <span>主要部門銷售冠軍</span>
+            <i data-lucide="award" style="width:15px;height:15px;color:var(--tertiary);" aria-hidden="true"></i>
+          </div>
+          <div class="figure-value" id="kpi-top-dept">—</div>
+          <div class="figure-sub" id="kpi-top-dept-sub">—</div>
+          <div class="figure-delta delta-pos" id="kpi-top-dept-share">佔比 —%</div>
+        </article>
+
+        <article class="figure-card">
+          <div class="figure-label">
+            <span>前十大客戶集中度</span>
+            <i data-lucide="users" style="width:15px;height:15px;color:var(--primary);" aria-hidden="true"></i>
+          </div>
+          <div class="figure-value" id="kpi-top10-share">—</div>
+          <div class="figure-sub" id="kpi-top10-sub">全公司三年基準集中度為 42.0%</div>
+          <div class="figure-delta delta-warn" id="kpi-top10-badge">高度依賴核心大客戶</div>
+        </article>
+
+        <article class="figure-card is-alert">
+          <div class="figure-label">
+            <span>大客戶流失與衰退警示</span>
+            <i data-lucide="alert-triangle" style="width:15px;height:15px;color:var(--error);" aria-hidden="true"></i>
+          </div>
+          <div class="figure-value" id="kpi-churn-qty">10,910 件</div>
+          <div class="figure-sub" id="kpi-churn-sub">88→89 年重度衰退客戶累計減量</div>
+          <div class="figure-delta delta-neg" id="kpi-churn-badge">需優先啟動客戶回防</div>
+        </article>
+      </div>
+
+      <div class="grid-2col">
+        <article class="panel-card">
+          <div class="panel-header">
+            <div>
+              <h3 class="panel-title">業務一部至四部（D01–D04）跨期績效對比</h3>
+              <p class="panel-subtitle">各部門 88 / 89 / 90 年度銷量、全公司佔比與 YoY 成長率（點擊列可過濾部門）</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>部門</th>
+                  <th class="num">88年銷量</th>
+                  <th class="num">89年銷量</th>
+                  <th class="num">90年銷量</th>
+                  <th class="num">合計 / 佔比</th>
+                  <th class="num">89 YoY</th>
+                  <th class="num">90 YoY</th>
+                  <th class="num">成交人數</th>
+                </tr>
+              </thead>
+              <tbody id="dept-summary-tbody"></tbody>
+              <tfoot id="dept-summary-tfoot"></tfoot>
+            </table>
+          </div>
+          <div class="insight-strip" id="churn-watch-strip">
+            <i data-lucide="shield-alert" style="width:16px;height:16px;color:var(--error);flex-shrink:0;" aria-hidden="true"></i>
+            <span id="churn-watch-text">載入大客戶流失明細中…</span>
+          </div>
+        </article>
+
+        <article class="panel-card">
+          <div class="panel-header">
+            <div>
+              <h3 class="panel-title">部門跨年銷量結構比較圖</h3>
+              <p class="panel-subtitle">單位：件數（點擊長條可篩選對應部門）</p>
+            </div>
+          </div>
+          <div class="chart-box">
+            <canvas id="chart-dept-yoy"></canvas>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 2. Trends & Product Generation Matrix -->
+    <section id="sec-trends" class="section-block">
+      <div class="section-head">
+        <div class="section-head-title">
+          <span class="section-kicker">02 / TRENDS &amp; PRODUCT MATRIX · 核心分析視覺圖表</span>
+          <h2>月度淡旺季走勢與產品線世代交替矩陣</h2>
+        </div>
+        <p class="section-desc">追蹤 4 月與 11 月出貨缺口、10 月與 12 月反彈動能，以及 486/586 主機板與介面卡之新舊消長</p>
+      </div>
+
+      <div class="grid-2col-equal">
+        <article class="panel-card">
+          <div class="panel-header">
+            <div>
+              <h3 class="panel-title">月度淡旺季銷量與 YoY 成長率走勢</h3>
+              <p class="panel-subtitle" id="monthly-chart-sub">88 年 vs 89 年雙柱對比與成長率折線（突顯 4 月 -73.9%、11 月 -50.4% 缺口及 10/12 月反彈）</p>
+            </div>
+            <div class="panel-controls">
+              <button type="button" class="tab-pill is-active" id="btn-mode-8889" onclick="setMonthlyMode('8889')">88 vs 89 對比</button>
+              <button type="button" class="tab-pill" id="btn-mode-3yr" onclick="setMonthlyMode('3yr')">88–90 三年全期</button>
+            </div>
+          </div>
+          <div class="chart-box-tall">
+            <canvas id="chart-monthly"></canvas>
+          </div>
+          <div class="insight-strip" id="monthly-insight">
+            <span><strong>關鍵月份訊號：</strong>89 年 4 月僅 2,000 件（年減 <strong>-73.9%</strong>）、11 月 3,340 件（年減 <strong>-50.4%</strong>）形成全年主要缺口；10 月（<strong>+28.9%</strong>）與 12 月（<strong>+61.0%</strong>）出現季末拉貨反彈。</span>
+          </div>
+        </article>
+
+        <article class="panel-card">
+          <div class="panel-header">
+            <div>
+              <h3 class="panel-title">產品線世代交替與型號消長矩陣</h3>
+              <p class="panel-subtitle">四大產品線跨年消長趨勢（點擊圖表類別可篩選產品線）</p>
+            </div>
+            <div class="panel-controls">
+              <button type="button" class="tab-pill is-active" id="btn-prod-cat" onclick="setProdView('cat')">大類趨勢</button>
+              <button type="button" class="tab-pill" id="btn-prod-sku" onclick="setProdView('sku')">型號世代消長</button>
+            </div>
+          </div>
+          <div class="chart-box-tall">
+            <canvas id="chart-product"></canvas>
+          </div>
+          <div class="insight-strip">
+            <span><strong>世代交替觀察：</strong>586 平台（如 <code>MB586P3R16</code>、<code>MB586E7R32</code>）接棒成長，而舊款介面卡 <code>SCSIPB</code> 由 88 年 6,450 件驟降至 89 年 380 件，呈雪崩式退場。</span>
+          </div>
+        </article>
+      </div>
+
+      <!-- Product SKU Generation Table -->
+      <article class="panel-card">
+        <div class="panel-header">
+          <div>
+            <h3 class="panel-title">全產品型號（14 項 SKU）跨期生命週期明細表</h3>
+            <p class="panel-subtitle">依篩選範圍即時計算各產品型號 88 / 89 / 90 年度出貨量與世代演進狀態</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>產品代號</th>
+                <th>產品類別</th>
+                <th>世代定位</th>
+                <th class="num">88年</th>
+                <th class="num">89年</th>
+                <th class="num">90年</th>
+                <th class="num">合計銷量</th>
+                <th class="num">88→89 變動</th>
+                <th>生命週期訊號</th>
+              </tr>
+            </thead>
+            <tbody id="sku-matrix-tbody"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- 3. Industry & Regional Heatmap -->
+    <section id="sec-customers" class="section-block">
+      <div class="section-head">
+        <div class="section-head-title">
+          <span class="section-kicker">03 / INDUSTRY &amp; GEOGRAPHY · 客戶產業結構與區域分佈</span>
+          <h2>客戶行業佔比、縣市出貨熱力與大客戶流失診斷</h2>
+        </div>
+        <p class="section-desc">機械業為全公司最大客戶群（佔近四成），台北市與桃園縣為北部核心出貨樞紐</p>
+      </div>
+
+      <div class="grid-asym-rev">
+        <article class="panel-card">
+          <div class="panel-header">
+            <div>
+              <h3 class="panel-title">客戶行業別銷量佔比</h3>
+              <p class="panel-subtitle">點擊圓環區塊可過濾特定產業客戶</p>
+            </div>
+          </div>
+          <div class="chart-box">
+            <canvas id="chart-industry"></canvas>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>行業別</th>
+                  <th class="num">客戶數</th>
+                  <th class="num">總銷量</th>
+                  <th class="num">佔比</th>
+                </tr>
+              </thead>
+              <tbody id="industry-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="panel-card">
+          <div class="panel-header">
+            <div>
+              <h3 class="panel-title">各縣市區域出貨量與跨年變動熱力表</h3>
+              <p class="panel-subtitle">點擊縣市列可即時篩選該區域客戶與訂單</p>
+            </div>
+          </div>
+          <div class="chart-box-sm">
+            <canvas id="chart-region"></canvas>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>縣市區域</th>
+                  <th class="num">客戶數</th>
+                  <th class="num">88年</th>
+                  <th class="num">89年</th>
+                  <th class="num">90年</th>
+                  <th class="num">合計 / 佔比</th>
+                  <th class="num">88→89 變動</th>
+                </tr>
+              </thead>
+              <tbody id="region-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+
+      <!-- Major Declining Clients Watchlist -->
+      <article class="panel-card">
+        <div class="panel-header">
+          <div>
+            <h3 class="panel-title">重點大客戶流失警示清單（88 年對 89 年減量排行）</h3>
+            <p class="panel-subtitle" id="churn-panel-sub">針對 88 年採購大戶於 89 年明顯減量或停購之客戶進行風險預警</p>
+          </div>
+        </div>
+        <div class="churn-list" id="churn-cards-grid"></div>
+      </article>
+    </section>
+
+    <!-- 4. Operational Drill-down & 80/20 Rep Ranking -->
+    <section id="sec-drilldown" class="section-block">
+      <div class="section-head">
+        <div class="section-head-title">
+          <span class="section-kicker">04 / OPERATIONAL DRILL-DOWN · 部門主管視角與 80/20 排行</span>
+          <h2>業務員 80/20 貢獻度與「部門 → 個人 → 客戶明細」三層下鑽</h2>
+        </div>
+        <p class="section-desc">連結 empolee 員工名冊（全公司 17 部門 97 人編制）與實際接單表現，檢視每位業務之薪資結構、責任客戶與產品組合</p>
+      </div>
+
+      <!-- Company Org Context Strip from empolee -->
+      <div class="panel-card" style="padding: var(--space-md) var(--space-lg);">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--space-sm);">
+          <strong style="font-size:0.88rem;color:var(--primary);">全公司組織編制概況（empolee 名冊共 97 人）</strong>
+          <span style="font-size:0.78rem;color:var(--on-surface-variant);">含業務一至四部共 20 人（16 名成交業務 + 4 名業務助理）、研發三部（C01–C03）、製造維修採購等後勤部門</span>
+        </div>
+        <div class="org-chips" id="org-summary-chips"></div>
+      </div>
+
+      <!-- 80/20 Rep Ranking Chart -->
+      <article class="panel-card">
+        <div class="panel-header">
+          <div>
+            <h3 class="panel-title">16 位業務人員 80/20 銷量排行榜與累計貢獻曲線</h3>
+            <p class="panel-subtitle">長條依所屬部門（D01–D04）著色，折線為累計銷量佔比（點擊業務長條可直接於下方展開其負責客戶與產品明細）</p>
+          </div>
+        </div>
+        <div class="chart-box-tall">
+          <canvas id="chart-rep-pareto"></canvas>
+        </div>
+      </article>
+
+      <!-- 3-Tier Interactive Drill-down Explorer -->
+      <div class="drill-grid">
+        <!-- Tier 1: Department -->
+        <div class="drill-col">
+          <div class="panel-header" style="padding-bottom:var(--space-xs);">
+            <div>
+              <h3 class="panel-title">第一層：選擇業務部門</h3>
+              <p class="panel-subtitle">D01–D04 編制與篩選銷量</p>
+            </div>
+          </div>
+          <div class="drill-list" id="drill-dept-list"></div>
+        </div>
+
+        <!-- Tier 2: Salesperson -->
+        <div class="drill-col">
+          <div class="panel-header" style="padding-bottom:var(--space-xs);">
+            <div>
+              <h3 class="panel-title" id="drill-rep-heading">第二層：部門人員編制</h3>
+              <p class="panel-subtitle">含業務主管、專員與業務助理</p>
+            </div>
+          </div>
+          <div class="drill-list" id="drill-rep-list"></div>
+        </div>
+
+        <!-- Tier 3: Rep Detail -> Clients & Products -->
+        <div class="drill-col">
+          <div class="panel-header" style="padding-bottom:var(--space-xs);">
+            <div>
+              <h3 class="panel-title" id="drill-detail-heading">第三層：業務個人與負責客戶明細</h3>
+              <p class="panel-subtitle" id="drill-detail-sub">點選左側任一業務人員檢視明細</p>
+            </div>
+          </div>
+          <div class="rep-profile-box" id="drill-rep-profile"></div>
+          <div class="table-wrap" style="max-height: 290px; overflow-y: auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>客戶寶號</th>
+                  <th>行業 / 縣市</th>
+                  <th>主要產品</th>
+                  <th class="num">筆數</th>
+                  <th class="num">銷量合計</th>
+                </tr>
+              </thead>
+              <tbody id="drill-client-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Underlying Transaction Ledger -->
+    <section id="sec-ledger" class="section-block">
+      <div class="section-head">
+        <div class="section-head-title">
+          <span class="section-kicker">05 / TRANSACTION LEDGER · 底層交易明細搜尋與資料表</span>
+          <h2>關聯交易明細查詢、排序與資料匯出</h2>
+        </div>
+        <p class="section-desc">完整關聯 sales、depart 與 empolee 資料表，支援關鍵字即時搜尋、欄位排序與 CSV 下載</p>
+      </div>
+
+      <article class="panel-card">
+        <div class="table-toolbar">
+          <div class="control-group search-box-wrap">
+            <label for="ledger-search">快速搜尋（客戶寶號 / 客戶代號 / 業務姓名 / 產品代號 / 縣市）</label>
+            <input type="text" id="ledger-search" class="control-input" placeholder="輸入關鍵字，例如：洽興、MB586、陳雅賢、台北市…" oninput="onLedgerSearch()">
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:var(--space-sm);align-items:center;">
+            <div class="panel-controls">
+              <button type="button" class="tab-pill is-active" id="btn-view-tx" onclick="setLedgerMode('tx')">逐筆交易明細</button>
+              <button type="button" class="tab-pill" id="btn-view-cust" onclick="setLedgerMode('cust')">依客戶彙總視圖</button>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="exportFilteredCSV()">
+              <i data-lucide="download" style="width:14px;height:14px;" aria-hidden="true"></i>匯出 CSV
+            </button>
+          </div>
+        </div>
+
+        <div class="table-wrap" style="max-height: 460px; overflow-y: auto;">
+          <table id="ledger-table">
+            <thead id="ledger-thead"></thead>
+            <tbody id="ledger-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="pagination-bar">
+          <div id="ledger-count-info" style="font-size:0.82rem;color:var(--on-surface-variant);">—</div>
+          <div style="display:flex;gap:var(--space-xs);align-items:center;">
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-prev-page" onclick="changeLedgerPage(-1)">上一頁</button>
+            <span id="ledger-page-info" style="font-family:var(--font-label);font-size:0.82rem;padding:0 var(--space-sm);">1 / 1</span>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-next-page" onclick="changeLedgerPage(1)">下一頁</button>
+            <button type="button" class="tab-pill" id="btn-toggle-all" onclick="toggleShowAllRows()">顯示全部</button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <footer class="doc-footer">
+      <div id="footer-source-summary">資料來源：企業內部資料庫彙整 — <code>depart</code>（客戶主檔）、<code>empolee</code>（員工編制名冊）、<code>sales</code>（88–90 年度銷售明細與月度比較表）。</div>
+      <div>所有圖表與交叉表格皆由原始明細即時運算產生 · 民國 88–90 年度營運分析</div>
+    </footer>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. EMBEDDED SOURCE DATA (depart, empolee, sales)
+    // =========================================================================
+    const DEPART_RAW = [
+      { id: `A0001`, name: `洽興金屬工業股份有限公司`, city: `台中市`, addr: `西屯區工業區12路5號`, zip: `407`, contact: `陳勳森`, title: `採購專員`, tel: `04-7081881`, ind: `機械`, tax: `86281373` },
+      { id: `A0002`, name: `新益機械工廠股份有限公司`, city: `台北市`, addr: `北投區承德路7段371-1號`, zip: `100`, contact: `謝裕民`, title: `行政專員`, tel: `02-7752450`, ind: `機械`, tax: `4675569` },
+      { id: `A0003`, name: `天源義記機械股份有限公司`, city: `台北市`, addr: `松山區敦化北路122號3樓`, zip: `105`, contact: `翁崇銘`, title: `工程師`, tel: `02-9015105`, ind: `機械`, tax: `22039731` },
+      { id: `A0004`, name: `家鄉事業股份有限公司`, city: `台北市`, addr: `復興北路57號5樓`, zip: `108`, contact: `郭淑玲`, title: `行政專員`, tel: `02-1879991`, ind: `食品`, tax: `85800192` },
+      { id: `A0005`, name: `四維企業(股)公司`, city: `台南縣`, addr: `歸仁鄉南興村中山路851號`, zip: `720`, contact: `廖述宏`, title: `工程師`, tel: `06-8792123`, ind: `建築`, tax: `12231596` },
+      { id: `A0006`, name: `永輝興電機工業股份有限公司`, city: `台南縣`, addr: `麻豆鎮小埤里苓子林8-12號`, zip: `710`, contact: `黃清吉`, title: `總務主任`, tel: `06-4588455`, ind: `電機`, tax: `4735004` },
+      { id: `A0007`, name: `溪泉電器工廠股份有限公司`, city: `台中市`, addr: `西屯區台中工業區工業五路3號`, zip: `407`, contact: `林慶文`, title: `工程師`, tel: `04-7613571`, ind: `電子`, tax: `7406808` },
+      { id: `A0008`, name: `善品精機股份有限公司`, city: `台中縣`, addr: `烏日鄉中山路三段6號`, zip: `414`, contact: `張君暉`, title: `工程師`, tel: `04-2552171`, ind: `機械`, tax: `11222009` },
+      { id: `A0009`, name: `佳樂電子股份有限公司`, city: `台北市`, addr: `大安區復興南路一段390號5樓之3`, zip: `106`, contact: `蔣清池`, title: `總務主任`, tel: `02-2301212`, ind: `電子`, tax: `61781463` },
+      { id: `A0010`, name: `科隆實業股份有限公司`, city: `台北市`, addr: `大安區敦化南路一段223號8樓`, zip: `106`, contact: `劉瑞復`, title: `工程師`, tel: `02-7721320`, ind: `貿易`, tax: `97513218` },
+      { id: `A0011`, name: `永光壓鑄企業公司`, city: `台北市`, addr: `中山北路三段22號`, zip: `104`, contact: `梁文雄`, title: `工程師`, tel: `02-2514474`, ind: `機械`, tax: `52003703` },
+      { id: `A0012`, name: `正五傑機械股份有限公司`, city: `台北市`, addr: `中山區松江路293號805室`, zip: `111`, contact: `林金源`, title: `採購專員`, tel: `02-9991061`, ind: `機械`, tax: `3807628` },
+      { id: `A0013`, name: `集上科技股份有限公司`, city: `台北市`, addr: `中山區南京東路3段65號2樓`, zip: `104`, contact: `陳幼獅`, title: `行政專員`, tel: `02-7174500`, ind: `資訊`, tax: `79854797` },
+      { id: `A0014`, name: `強安鋼架工程股份有限公司`, city: `台北市`, addr: `中正區博愛路154號6-7樓`, zip: `104`, contact: `林添財`, title: `主任`, tel: `02-9179261`, ind: `機械`, tax: `11081681` },
+      { id: `A0015`, name: `菱生精密工業股份有限公司`, city: `台北市`, addr: `中正區懷寧街43號6樓`, zip: `100`, contact: `張國萬`, title: `採購專員`, tel: `02-6668541`, ind: `電子`, tax: `11099303` },
+      { id: `A0016`, name: `昆信機械工業股份有限公司`, city: `台北市`, addr: `忠孝東路四段285號13樓`, zip: `103`, contact: `陳世棟`, title: `採購專員`, tel: `02-7195800`, ind: `機械`, tax: `22956788` },
+      { id: `A0017`, name: `麥柏股份有限公司`, city: `台北市`, addr: `松山區南京東路三段248號14樓`, zip: `110`, contact: `楊喜棠`, title: `工程師`, tel: `02-1184988`, ind: `貿易`, tax: `51868406` },
+      { id: `A0018`, name: `九和汽車股份有限公司`, city: `台北市`, addr: `信義路五段2號14樓`, zip: `104`, contact: `李青潭`, title: `工程師`, tel: `02-2595286`, ind: `機械`, tax: `3722109` },
+      { id: `A0019`, name: `遠東氣體工業股份有限公司`, city: `台北市`, addr: `許昌街四二號九樓`, zip: `104`, contact: `李進興`, title: `總務主任`, tel: `02-4688516`, ind: `化學`, tax: `52004800` },
+      { id: `A0020`, name: `諾貝爾生物有限公司`, city: `台北市`, addr: `塔城街66號3樓`, zip: `106`, contact: `蘇益慶`, title: `工程師`, tel: `02-9879103`, ind: `化學`, tax: `86172733` },
+      { id: `A0021`, name: `有萬貿易股份有限公司`, city: `台北市`, addr: `土城市大暖路71號`, zip: `114`, contact: `張子信`, title: `工程師`, tel: `02-1524755`, ind: `貿易`, tax: `5135739` },
+      { id: `A0022`, name: `真正精機股份有限公司`, city: `台北縣`, addr: `土城市自強街29號`, zip: `241`, contact: `黃俊勝`, title: `行政專員`, tel: `02-5569536`, ind: `機械`, tax: `61602905` },
+      { id: `A0023`, name: `東興振業股份有限公司`, city: `台北縣`, addr: `汐止鎮大同路3段275號`, zip: `236`, contact: `徐旭明`, title: `主任`, tel: `02-4247674`, ind: `建築`, tax: `73251209` },
+      { id: `A0024`, name: `漢寶農畜產企業股份有限公司`, city: `台北縣`, addr: `板橋市民生路一段28號`, zip: `235`, contact: `林勝豐`, title: `採購專員`, tel: `02-8795884`, ind: `食品`, tax: `7881361` },
+      { id: `A0025`, name: `大喬機械公司`, city: `台北縣`, addr: `新店市寶興路45巷5號3樓`, zip: `251`, contact: `呂擇賞`, title: `工程師`, tel: `02-4998556`, ind: `機械`, tax: `22099630` },
+      { id: `A0026`, name: `達亞汽車股份有限公司`, city: `台北縣`, addr: `仁德鄉保安村開發四路6號`, zip: `238`, contact: `鄭榮勳`, title: `採購專員`, tel: `02-4489598`, ind: `機械`, tax: `72065240` },
+      { id: `A0027`, name: `台灣航空電子股份有限公司`, city: `桃園縣`, addr: `桃園市大林里大仁路50號`, zip: `334`, contact: `周正義`, title: `主任`, tel: `03-4856525`, ind: `電子`, tax: `4697347` },
+      { id: `A0028`, name: `鐶琪塑膠股份有限公司`, city: `桃園縣`, addr: `楊梅鎮大同里行善路80號`, zip: `337`, contact: `陳登榜`, title: `工程師`, tel: `03-1385562`, ind: `化學`, tax: `60330130` },
+      { id: `A0029`, name: `亞智股份有限公司`, city: `桃園縣`, addr: `龜山鄉善村文德路25號`, zip: `324`, contact: `黃正弘`, title: `行政專員`, tel: `03-4855525`, ind: `建築`, tax: `3932533` },
+      { id: `A0030`, name: `九華營造工程股份有限公司`, city: `桃園縣`, addr: `蘆竹鄉南崁路二段201巷7號`, zip: `330`, contact: `唐樂川`, title: `總務主任`, tel: `03-2659569`, ind: `建築`, tax: `22099934` },
+      { id: `A0031`, name: `台灣保谷光學股份有限公司`, city: `桃園縣`, addr: `小港區中林路26號`, zip: `325`, contact: `林長芳`, title: `工程師`, tel: `03-2365566`, ind: `電子`, tax: `86159485` },
+      { id: `A0032`, name: `豐興鋼鐵(股)公司`, city: `桃園縣`, addr: `五福三路21號6樓`, zip: `338`, contact: `吳政翔`, title: `總務主任`, tel: `03-4554521`, ind: `機械`, tax: `21222725` },
+      { id: `A0033`, name: `中友開發建設股份有限公司`, city: `高雄市`, addr: `鼓山區明倫路514巷19號`, zip: `813`, contact: `劉宗齊`, title: `採購專員`, tel: `07-2665563`, ind: `建築`, tax: `86379208` },
+      { id: `A0034`, name: `長生營造股份有限公司`, city: `高雄市`, addr: `大社工業區興工路1-3號`, zip: `806`, contact: `楊菊生`, title: `工程師`, tel: `07-5645655`, ind: `建築`, tax: `75370905` },
+      { id: `A0035`, name: `百容電子股份有限公司`, city: `新竹市`, addr: `科學工業園區園區二路47號105室`, zip: `300`, contact: `賴朝宗`, title: `採購`, tel: `035-189566`, ind: `電子`, tax: `84308030` },
+      { id: `A0036`, name: `欣中天然氣股份有限公司`, city: `新竹市`, addr: `竹東鎮中興路四段14號`, zip: `300`, contact: `胡明宗`, title: `採購助理`, tel: `035-789542`, ind: `化學`, tax: `3703601` },
+      { id: `A0037`, name: `比力機械工業股份有限公司`, city: `新竹市`, addr: `水上鄉回歸村北回60號`, zip: `300`, contact: `王振芳`, title: `總務助理`, tel: `035-585985`, ind: `機械`, tax: `23120951` },
+      { id: `A0038`, name: `詮讚興業公司`, city: `新竹縣`, addr: `秀水鄉埔崙村三越街82號`, zip: `302`, contact: `林清富`, title: `工程師`, tel: `035-584425`, ind: `其他`, tax: `22018285` },
+      { id: `A0039`, name: `台灣釜屋電機股份有限公司`, city: `台中縣`, addr: `烏日鄉中山路一段和平巷150弄27號`, zip: `414`, contact: `顏仲仁`, title: `總務主任`, tel: `04-8342662`, ind: `機械`, tax: `23418669` },
+      { id: `A0040`, name: `國光血清疫苗製造股份有限公司`, city: `台北市`, addr: `士林區社中街76號`, zip: `111`, contact: `徐賢德`, title: `工程師`, tel: `02-7351127`, ind: `化學`, tax: `11085292` },
+      { id: `A0041`, name: `台灣製罐工業股份有限公司`, city: `台北市`, addr: `大安區忠孝東路4段285號6樓`, zip: `106`, contact: `許金良`, title: `採購專員`, tel: `02-5316125`, ind: `食品`, tax: `3767301` },
+      { id: `A0042`, name: `雅企科技(股)`, city: `台北市`, addr: `中山區南京東路二段95號11樓`, zip: `104`, contact: `徐惠秋`, title: `總務主任`, tel: `02-7751286`, ind: `資訊`, tax: `6606103` },
+      { id: `A0043`, name: `國豐電線工廠股份有限公司`, city: `台北市`, addr: `敦化南路522號2樓`, zip: `106`, contact: `巫嘉昌`, title: `工程師`, tel: `02-1949849`, ind: `電機`, tax: `52004800` },
+      { id: `A0044`, name: `金興鋼鐵股份有限公司`, city: `台北市`, addr: `華陰街119號`, zip: `105`, contact: `黃永松`, title: `總務主任`, tel: `02-4789198`, ind: `機械`, tax: `77514419` },
+      { id: `A0045`, name: `原帥電機股份有限公司`, city: `台北縣`, addr: `新店市寶橋路229號`, zip: `220`, contact: `李春淵`, title: `採購專員`, tel: `02-8499256`, ind: `電機`, tax: `23826519` },
+      { id: `A0046`, name: `新寶纖維股份有限公司`, city: `台北縣`, addr: `樹林鎮東興街1號`, zip: `231`, contact: `林棟材`, title: `工程師`, tel: `02-9985554`, ind: `化學`, tax: `12223723` },
+      { id: `A0047`, name: `太平洋汽門工業股份有限公司`, city: `台南縣`, addr: `中壢市新生路二段334號`, zip: `721`, contact: `呂碧如`, title: `工程師`, tel: `06-4882554`, ind: `機械`, tax: `41695406` },
+      { id: `A0048`, name: `喬福機械工業股份有限公司`, city: `台南縣`, addr: `八德市大湳里和平路1127號`, zip: `711`, contact: `張朝深`, title: `總務主任`, tel: `06-8884551`, ind: `機械`, tax: `3329507` },
+      { id: `A0049`, name: `楓原設計公司`, city: `桃園縣`, addr: `大園鄉橫峰村1號`, zip: `320`, contact: `陳世昌`, title: `採購專員`, tel: `03-4884525`, ind: `其他`, tax: `7284214` },
+      { id: `A0050`, name: `日南紡織股份有限公司`, city: `桃園縣`, addr: `平鎮市建安村太平東路7號`, zip: `330`, contact: `陳標山`, title: `行政專員`, tel: `03-5568425`, ind: `紡織`, tax: `37199708` },
+      { id: `A0051`, name: `台灣勝家實業股份有限公司`, city: `桃園縣`, addr: `楊梅鎮秀才路520號`, zip: `337`, contact: `陳智雄`, title: `工程師`, tel: `03-4825826`, ind: `貿易`, tax: `5630750` },
+      { id: `A0052`, name: `周家合板股份有限公司`, city: `桃園縣`, addr: `龜山鄉樂善村文德路25號`, zip: `330`, contact: `陳肇源`, title: `採購專員`, tel: `03-4851551`, ind: `建築`, tax: `76940003` },
+      { id: `A0053`, name: `英業達股份有限公司`, city: `新竹市`, addr: `科學工業園區園區二路40號1樓`, zip: `300`, contact: `鄭景昌`, title: `行政專員`, tel: `035-645858`, ind: `電子`, tax: `12388674` },
+      { id: `A0054`, name: `羽田機械股份有限公司`, city: `新竹縣`, addr: `和美鎮彰美路二段106號`, zip: `310`, contact: `張永茂`, title: `工程師`, tel: `035-851453`, ind: `機械`, tax: `85614991` },
+      { id: `A0055`, name: `中衛聯合開發公司`, city: `台中市`, addr: `南屯區南屯路三段86號`, zip: `408`, contact: `蔡淑慧`, title: `工程師`, tel: `04-5062442`, ind: `建築`, tax: `75370905` },
+      { id: `A0056`, name: `台中精機廠股份有限公司`, city: `台北市`, addr: `大安區敦化南路1段331號6樓`, zip: `106`, contact: `杜鴻國`, title: `採購專員`, tel: `02-3592139`, ind: `機械`, tax: `38011301` },
+      { id: `A0057`, name: `東陽實業(股)公司`, city: `台北市`, addr: `中山區松江路301號9樓`, zip: `111`, contact: `葉育恩`, title: `工程師`, tel: `02-4951111`, ind: `貿易`, tax: `12486393` },
+      { id: `A0058`, name: `金泰成粉廠股份有限公司`, city: `台北市`, addr: `中正區延平南路10號`, zip: `104`, contact: `林繼宗`, title: `採購專員`, tel: `02-4648165`, ind: `食品`, tax: `22102494` },
+      { id: `A0059`, name: `現代農牧股份有限公司`, city: `台北市`, addr: `南港區東新街34巷10號3樓`, zip: `105`, contact: `秦嘉鴻`, title: `採購專員`, tel: `02-7899552`, ind: `食品`, tax: `74231126` },
+      { id: `A0060`, name: `惠亞工程股份有限公司`, city: `台北市`, addr: `三重市重新路五段609巷16號6樓`, zip: `106`, contact: `高文彬`, title: `總務主任`, tel: `02-6548854`, ind: `建築`, tax: `6673382` }
+    ];
+
+    const EMPOLEE_RAW = [
+      { name: `方重圍`, title: `顧問工程師`, dept: `A01`, city: `新竹市`, salary: 185000, leave: 7 },
+      { name: `何茂宗`, title: `總經理`, dept: `B01`, city: `台北市`, salary: 154000, leave: 14 },
+      { name: `黃慧萍`, title: `特別助理`, dept: `B01`, city: `台北縣`, salary: 82000, leave: 14 },
+      { name: `林建興`, title: `研發副總`, dept: `B01`, city: `屏東市`, salary: 138000, leave: 14 },
+      { name: `蔡豪鈞`, title: `業務副總`, dept: `B01`, city: `桃園縣`, salary: 36000, leave: 7 },
+      { name: `林森和`, title: `助理工程師`, dept: `C01`, city: `台北市`, salary: 38000, leave: 7 },
+      { name: `黃志文`, title: `研發副理`, dept: `C01`, city: `台北市`, salary: 66200, leave: 14 },
+      { name: `張藍方`, title: `研發經理`, dept: `C01`, city: `台北市`, salary: 67400, leave: 14 },
+      { name: `徐煥坤`, title: `資深工程師`, dept: `C01`, city: `台北縣`, salary: 36000, leave: 14 },
+      { name: `王德惠`, title: `研發工程師`, dept: `C01`, city: `台北縣`, salary: 37000, leave: 7 },
+      { name: `莊清媚`, title: `研發工程師`, dept: `C02`, city: `台中市`, salary: 33000, leave: 14 },
+      { name: `張景松`, title: `副工程師`, dept: `C02`, city: `台中市`, salary: 31500, leave: 14 },
+      { name: `李垂文`, title: `研發副理`, dept: `C02`, city: `台中縣`, salary: 34500, leave: 7 },
+      { name: `盧大為`, title: `研發經理`, dept: `C02`, city: `台北市`, salary: 33000, leave: 14 },
+      { name: `江正維`, title: `研發工程師`, dept: `C02`, city: `台北市`, salary: 61000, leave: 14 },
+      { name: `鍾智慧`, title: `研發工程師`, dept: `C03`, city: `台北市`, salary: 29500, leave: 7 },
+      { name: `方鎮深`, title: `副工程師`, dept: `C03`, city: `台北市`, salary: 32000, leave: 14 },
+      { name: `楊銘哲`, title: `研發副理`, dept: `C03`, city: `台北市`, salary: 27200, leave: 14 },
+      { name: `王演銓`, title: `研發經理`, dept: `C03`, city: `桃園縣`, salary: 38200, leave: 14 },
+      { name: `易君揚`, title: `助理工程師`, dept: `C03`, city: `桃園縣`, salary: 75200, leave: 14 },
+      { name: `鄭秀家`, title: `研發工程師`, dept: `C03`, city: `高雄市`, salary: 36500, leave: 7 },
+      { name: `王玉治`, title: `業務副理`, dept: `D01`, city: `台中縣`, salary: 34800, leave: 14, tel: `04-5331112` },
+      { name: `林鳳春`, title: `業務專員`, dept: `D01`, city: `台北市`, salary: 59000, leave: 14, tel: `02-3936566` },
+      { name: `葉秀珠`, title: `業務助理`, dept: `D01`, city: `台北市`, salary: 24800, leave: 7, tel: `02-7832854` },
+      { name: `陳曉蘭`, title: `業務經理`, dept: `D01`, city: `台南縣`, salary: 29500, leave: 7, tel: `06-2306611` },
+      { name: `吳美成`, title: `資深專員`, dept: `D01`, city: `彰化縣`, salary: 34800, leave: 7, tel: `04-7352182` },
+      { name: `莊國雄`, title: `業務副理`, dept: `D02`, city: `台中縣`, salary: 39200, leave: 7, tel: `04-5343566` },
+      { name: `向大鵬`, title: `業務專員`, dept: `D02`, city: `台北市`, salary: 23400, leave: 7, tel: `02-5031111` },
+      { name: `陳詔芳`, title: `業務助理`, dept: `D02`, city: `高雄市`, salary: 27800, leave: 7, tel: `07-2228856` },
+      { name: `陳雅賢`, title: `業務經理`, dept: `D02`, city: `新竹縣`, salary: 54200, leave: 14, tel: `035-981491` },
+      { name: `吳國信`, title: `資深專員`, dept: `D02`, city: `彰化縣`, salary: 37000, leave: 7, tel: `04-7695161~4` },
+      { name: `張志輝`, title: `業務副理`, dept: `D03`, city: `台中縣`, salary: 31500, leave: 7, tel: `04-6991173` },
+      { name: `林玉堂`, title: `業務專員`, dept: `D03`, city: `台北市`, salary: 25500, leave: 7, tel: `02-5926597` },
+      { name: `張世興`, title: `業務助理`, dept: `D03`, city: `台北縣`, salary: 70000, leave: 14, tel: `02-6228750` },
+      { name: `朱金倉`, title: `業務經理`, dept: `D03`, city: `高雄市`, salary: 38900, leave: 14, tel: `07-3712111` },
+      { name: `謝穎青`, title: `資深專員`, dept: `D03`, city: `高雄縣`, salary: 24500, leave: 7, tel: `07-3711696` },
+      { name: `毛渝南`, title: `業務副理`, dept: `D04`, city: `台北市`, salary: 76000, leave: 7, tel: `02-3779968` },
+      { name: `郭曜明`, title: `業務專員`, dept: `D04`, city: `台北市`, salary: 26000, leave: 7, tel: `02-7532121` },
+      { name: `李進祿`, title: `業務專員`, dept: `D04`, city: `台北市`, salary: 25000, leave: 7, tel: `02-7150669` },
+      { name: `陳惠娟`, title: `業務助理`, dept: `D04`, city: `高雄市`, salary: 23000, leave: 14, tel: `07-3853358` },
+      { name: `林鵬翔`, title: `業務經理`, dept: `D04`, city: `彰化縣`, salary: 36000, leave: 7, tel: `04-7525121` },
+      { name: `黃大倫`, title: `採購經理`, dept: `E01`, city: `台中縣`, salary: 27000, leave: 14 },
+      { name: `黃振清`, title: `採購副理`, dept: `E01`, city: `台北市`, salary: 34500, leave: 14 },
+      { name: `林國和`, title: `採購專員`, dept: `E01`, city: `台北市`, salary: 62000, leave: 14 },
+      { name: `黃秋好`, title: `採購專員`, dept: `E01`, city: `台北市`, salary: 23400, leave: 7 },
+      { name: `陳弘昌`, title: `採購助理`, dept: `E01`, city: `台南縣`, salary: 22000, leave: 7 },
+      { name: `張琪`, title: `採購助理`, dept: `E01`, city: `桃園縣`, salary: 22500, leave: 7 },
+      { name: `許鴻章`, title: `維修經理`, dept: `E01`, city: `彰化縣`, salary: 25500, leave: 7 },
+      { name: `連邦俊`, title: `維修助理`, dept: `F01`, city: `台北市`, salary: 28900, leave: 14 },
+      { name: `張治`, title: `維修工程師`, dept: `F01`, city: `台北市`, salary: 37800, leave: 14 },
+      { name: `吳寶珠`, title: `維修工程師`, dept: `F01`, city: `台北市`, salary: 32500, leave: 14 },
+      { name: `洪毓祥`, title: `維修工程師`, dept: `F01`, city: `台北市`, salary: 40000, leave: 14 },
+      { name: `丁組長`, title: `助理工程師`, dept: `F01`, city: `台北市`, salary: 28500, leave: 7 },
+      { name: `李秋煌`, title: `助理工程師`, dept: `F01`, city: `台北市`, salary: 25600, leave: 7 },
+      { name: `何信穎`, title: `副工程師`, dept: `F01`, city: `台北縣`, salary: 37900, leave: 7 },
+      { name: `陳福金`, title: `副工程師`, dept: `F01`, city: `台北縣`, salary: 28000, leave: 7 },
+      { name: `林靜秋`, title: `維修副理`, dept: `F01`, city: `桃園縣`, salary: 59500, leave: 14 },
+      { name: `劉柏村`, title: `維修經理`, dept: `F01`, city: `高雄市`, salary: 31000, leave: 7 },
+      { name: `季正杰`, title: `資深工程師`, dept: `F01`, city: `嘉義市`, salary: 61000, leave: 7 },
+      { name: `顧舜生`, title: `系統工程師`, dept: `G01`, city: `台中市`, salary: 33300, leave: 7 },
+      { name: `祝閔豪`, title: `系統工程師`, dept: `G01`, city: `台北市`, salary: 31500, leave: 14 },
+      { name: `鄭力中`, title: `硬體工程師`, dept: `G01`, city: `台北市`, salary: 32500, leave: 7 },
+      { name: `范揚耀`, title: `程式設計師`, dept: `G01`, city: `台北市`, salary: 31500, leave: 7 },
+      { name: `高鴻烈`, title: `程式設計師`, dept: `G01`, city: `台南縣`, salary: 31500, leave: 7 },
+      { name: `林朝財`, title: `資訊經理`, dept: `G01`, city: `高雄市`, salary: 72000, leave: 14 },
+      { name: `陳美玉`, title: `網路工程師`, dept: `G01`, city: `新竹縣`, salary: 34500, leave: 7 },
+      { name: `吳淑芬`, title: `市場分析師`, dept: `H01`, city: `台北市`, salary: 31500, leave: 7 },
+      { name: `林俊成`, title: `企劃專員`, dept: `H01`, city: `台北市`, salary: 32500, leave: 7 },
+      { name: `簡清皛`, title: `企劃專員`, dept: `H01`, city: `台北市`, salary: 31000, leave: 7 },
+      { name: `謝彗萍`, title: `企劃專員`, dept: `H01`, city: `台北市`, salary: 34500, leave: 7 },
+      { name: `黃憲政`, title: `企劃專員`, dept: `H01`, city: `台北縣`, salary: 34500, leave: 7 },
+      { name: `鄭黛明`, title: `企劃助理`, dept: `H01`, city: `台北縣`, salary: 35500, leave: 14 },
+      { name: `魏阿輝`, title: `美工專員`, dept: `H01`, city: `台南市`, salary: 30000, leave: 7 },
+      { name: `鄭元杰`, title: `美工專員`, dept: `H01`, city: `台南縣`, salary: 31000, leave: 14 },
+      { name: `謝忠証`, title: `美工助理`, dept: `H01`, city: `高雄市`, salary: 29000, leave: 7 },
+      { name: `王禾`, title: `企劃副理`, dept: `H01`, city: `高雄縣`, salary: 59000, leave: 14 },
+      { name: `程光民`, title: `企劃經理`, dept: `H01`, city: `雲林縣`, salary: 25600, leave: 7 },
+      { name: `楊習仁`, title: `人事經理`, dept: `I01`, city: `台中縣`, salary: 28900, leave: 7 },
+      { name: `陳舜庭`, title: `人事專員`, dept: `I01`, city: `台北市`, salary: 51000, leave: 7 },
+      { name: `陳建岳`, title: `人事專員`, dept: `I01`, city: `台南市`, salary: 23000, leave: 7 },
+      { name: `劉伯村`, title: `人事專員`, dept: `I01`, city: `高雄市`, salary: 27500, leave: 7 },
+      { name: `張財全`, title: `人事助理`, dept: `I01`, city: `高雄市`, salary: 31000, leave: 7 },
+      { name: `陳淑慧`, title: `行政助理`, dept: `J01`, city: `台北市`, salary: 23000, leave: 7 },
+      { name: `許進發`, title: `行政經理`, dept: `J01`, city: `台北市`, salary: 21000, leave: 14 },
+      { name: `王芳香`, title: `行政專員`, dept: `J01`, city: `新竹市`, salary: 28000, leave: 7 },
+      { name: `施美芳`, title: `行政專員`, dept: `J01`, city: `嘉義縣`, salary: 69900, leave: 7 },
+      { name: `劉大慶`, title: `總機`, dept: `J01`, city: `彰化縣`, salary: 30000, leave: 14 },
+      { name: `沈榮治`, title: `會計助理`, dept: `K01`, city: `台北市`, salary: 41200, leave: 14 },
+      { name: `王繡瑩`, title: `會計助理`, dept: `K01`, city: `台北市`, salary: 40000, leave: 7 },
+      { name: `林俐君`, title: `會計師`, dept: `K01`, city: `台北市`, salary: 27200, leave: 7 },
+      { name: `李德竹`, title: `會計師`, dept: `K01`, city: `台南縣`, salary: 65000, leave: 7 },
+      { name: `胡富傑`, title: `會計經理`, dept: `K01`, city: `桃園縣`, salary: 34500, leave: 7 },
+      { name: `唐德義`, title: `資深會計師`, dept: `K01`, city: `高雄市`, salary: 31500, leave: 14 },
+      { name: `鍾海萍`, title: `資深會計師`, dept: `K01`, city: `新竹市`, salary: 25000, leave: 7 },
+      { name: `溫智傑`, title: `圖書助理`, dept: `L01`, city: `台北市`, salary: 21000, leave: 7 },
+      { name: `邱資堡`, title: `圖書助理`, dept: `L01`, city: `台北市`, salary: 28100, leave: 7 },
+      { name: `洪惠芬`, title: `圖書館專員`, dept: `L01`, city: `高雄縣`, salary: 11000, leave: 14 }
+    ];
+
+    // [custId, repName, prodId, qty, year, month]
+    const SALES_TUPLES = [
+      [`A0015`,`李進祿`,`SVGAV2M`,2200,88,1],[`A0046`,`莊國雄`,`SVGAV1M`,890,88,1],[`A0049`,`吳國信`,`SVGAP2M`,1350,88,1],[`A0050`,`張志輝`,`SCSIPB`,1250,88,1],
+      [`A0053`,`林鳳春`,`EIDE2RP`,1900,88,2],[`A0055`,`郭曜明`,`MB486V3R32`,220,88,2],[`A0019`,`陳曉蘭`,`SCSIVB`,480,88,3],[`A0026`,`謝穎青`,`MB586E7R16`,1900,88,3],
+      [`A0029`,`張志輝`,`SVGAP1M`,180,88,3],[`A0004`,`王玉治`,`MB486V3R32`,680,88,3],[`A0018`,`朱金倉`,`SCSIPB`,240,88,3],[`A0033`,`毛渝南`,`EIDE1RP`,580,88,3],
+      [`A0034`,`林鳳春`,`EIDE2RP`,900,88,4],[`A0036`,`林鳳春`,`MB586V3R32`,860,88,4],[`A0039`,`陳雅賢`,`MB586E3R16`,900,88,4],[`A0019`,`陳曉蘭`,`SVGAV1M`,920,88,4],
+      [`A0039`,`陳雅賢`,`MB586E7R16`,1450,88,4],[`A0042`,`王玉治`,`SVGAV1M`,1600,88,4],[`A0003`,`莊國雄`,`SVGAV2M`,860,88,4],[`A0043`,`朱金倉`,`SVGAV2M`,180,88,4],
+      [`A0046`,`莊國雄`,`SCSIPB`,1600,88,5],[`A0048`,`陳曉蘭`,`EIDE1RP`,960,88,5],[`A0050`,`張志輝`,`MB586V3R16`,1800,88,5],[`A0006`,`毛渝南`,`MB486P3R32`,1200,88,5],
+      [`A0021`,`陳雅賢`,`EIDE2RP`,480,88,5],[`A0044`,`謝穎青`,`SVGAP1M`,1480,88,5],[`A0046`,`莊國雄`,`EIDE1RP`,320,88,5],[`A0052`,`吳美成`,`MB586P3R16`,580,88,5],
+      [`A0006`,`毛渝南`,`SCSIPB`,60,88,6],[`A0008`,`林玉堂`,`EIDE1RP`,1600,88,6],[`A0009`,`朱金倉`,`EIDE2RP`,1200,88,6],[`A0013`,`李進祿`,`MB586V3R32`,1480,88,6],
+      [`A0015`,`李進祿`,`MB586E3R32`,1500,88,6],[`A0011`,`毛渝南`,`MB586V3R32`,350,88,6],[`A0012`,`郭曜明`,`MB586V3R16`,700,88,6],[`A0014`,`林鵬翔`,`MB586E3R16`,1400,88,6],
+      [`A0047`,`向大鵬`,`SVGAV2M`,1100,88,7],[`A0023`,`張志輝`,`SCSIPB`,820,88,7],[`A0027`,`陳雅賢`,`MB486V3R16`,1700,88,7],[`A0033`,`毛渝南`,`MB586V3R16`,1800,88,7],
+      [`A0016`,`吳國信`,`MB586E3R16`,1650,88,7],[`A0039`,`陳雅賢`,`SVGAV2M`,240,88,8],[`A0044`,`謝穎青`,`EIDE1RP`,1200,88,8],[`A0008`,`林玉堂`,`SVGAP1M`,1200,88,8],
+      [`A0059`,`向大鵬`,`SVGAV1M`,1450,88,8],[`A0009`,`朱金倉`,`MB586V3R16`,820,88,8],[`A0041`,`陳雅賢`,`SVGAP2M`,1100,88,8],[`A0051`,`林鵬翔`,`MB486P3R32`,480,88,8],
+      [`A0021`,`陳雅賢`,`SVGAP1M`,720,88,9],[`A0049`,`吳國信`,`MB486V3R32`,1600,88,9],[`A0051`,`林鵬翔`,`MB486P3R32`,920,88,9],[`A0054`,`林鳳春`,`MB586V3R16`,280,88,9],
+      [`A0057`,`張志輝`,`MB586E7R32`,260,88,9],[`A0058`,`林玉堂`,`MB586E7R16`,1500,88,9],[`A0048`,`陳曉蘭`,`MB486V3R16`,520,88,9],[`A0010`,`謝穎青`,`SCSIPB`,1680,88,10],
+      [`A0011`,`毛渝南`,`SCSIVB`,1480,88,10],[`A0023`,`張志輝`,`SCSIPB`,600,88,10],[`A0025`,`朱金倉`,`EIDE1RP`,800,88,10],[`A0015`,`李進祿`,`EIDE2RP`,1600,88,10],
+      [`A0021`,`陳雅賢`,`SVGAP1M`,280,88,11],[`A0030`,`林玉堂`,`MB486P3R32`,400,88,11],[`A0033`,`毛渝南`,`MB586V3R16`,160,88,11],[`A0034`,`林鳳春`,`MB586E3R32`,1600,88,11],
+      [`A0038`,`莊國雄`,`MB486P3R32`,800,88,11],[`A0017`,`林玉堂`,`MB586E7R32`,2000,88,11],[`A0035`,`陳曉蘭`,`MB486V3R16`,1500,88,11],[`A0041`,`陳雅賢`,`MB586V3R16`,600,88,12],
+      [`A0043`,`朱金倉`,`MB586E3R16`,400,88,12],[`A0052`,`吳美成`,`EIDE1RP`,1000,88,12],
+      [`A0001`,`王玉治`,`MB486V3R16`,350,89,1],[`A0014`,`林鵬翔`,`SVGAV1M`,900,89,1],[`A0016`,`吳國信`,`SVGAP1M`,1400,89,1],[`A0020`,`向大鵬`,`EIDE1RP`,900,89,2],
+      [`A0017`,`林玉堂`,`SVGAP2M`,200,89,3],[`A0027`,`陳雅賢`,`SVGAV1M`,80,89,3],[`A0028`,`郭曜明`,`SVGAV2M`,2100,89,3],[`A0030`,`林玉堂`,`SVGAP2M`,2800,89,3],
+      [`A0031`,`李進祿`,`SCSIPB`,120,89,3],[`A0035`,`陳曉蘭`,`MB586P3R16`,1000,89,4],[`A0038`,`莊國雄`,`MB586E3R32`,800,89,4],[`A0041`,`陳雅賢`,`MB586E7R16`,200,89,4],
+      [`A0002`,`吳美成`,`SVGAV1M`,900,89,5],[`A0019`,`陳曉蘭`,`SVGAV1M`,600,89,5],[`A0047`,`向大鵬`,`SCSIVB`,430,89,5],[`A0049`,`吳國信`,`EIDE2RP`,1400,89,5],
+      [`A0051`,`林鵬翔`,`MB586E3R32`,1900,89,5],[`A0052`,`吳美成`,`MB586E3R16`,1750,89,5],[`A0053`,`林鳳春`,`MB586E7R32`,340,89,5],[`A0004`,`王玉治`,`SVGAP1M`,800,89,6],
+      [`A0005`,`莊國雄`,`SVGAP2M`,520,89,6],[`A0007`,`王玉治`,`SCSIVB`,1580,89,6],[`A0010`,`謝穎青`,`MB486P3R16`,1480,89,6],[`A0011`,`毛渝南`,`MB486P3R32`,100,89,6],
+      [`A0012`,`郭曜明`,`MB586P3R16`,1980,89,6],[`A0014`,`林鵬翔`,`MB586V3R16`,1500,89,6],[`A0016`,`吳國信`,`MB586E3R16`,180,89,6],[`A0022`,`吳國信`,`MB586V3R16`,340,89,6],
+      [`A0020`,`向大鵬`,`SVGAV2M`,1000,89,7],[`A0024`,`吳國信`,`SCSIVB`,600,89,7],[`A0025`,`朱金倉`,`EIDE1RP`,1400,89,7],[`A0031`,`李進祿`,`MB586P3R16`,180,89,7],
+      [`A0032`,`林鵬翔`,`MB586V3R32`,2100,89,7],[`A0017`,`林玉堂`,`MB586E7R32`,1440,89,8],[`A0035`,`陳曉蘭`,`MB586E3R16`,1200,89,8],[`A0036`,`林鳳春`,`MB586E7R32`,160,89,8],
+      [`A0037`,`吳美成`,`MB586E7R16`,600,89,8],[`A0040`,`向大鵬`,`SVGAP1M`,220,89,8],[`A0042`,`王玉治`,`SCSIPB`,260,89,8],[`A0045`,`吳美成`,`EIDE2RP`,1400,89,8],
+      [`A0047`,`向大鵬`,`MB586V3R32`,1200,89,8],[`A0048`,`陳曉蘭`,`MB486V3R16`,1400,89,9],[`A0050`,`張志輝`,`MB486P3R16`,1100,89,9],[`A0052`,`吳美成`,`MB586P3R16`,1020,89,9],
+      [`A0053`,`林鳳春`,`MB586V3R32`,250,89,9],[`A0055`,`郭曜明`,`MB586E3R32`,130,89,9],[`A0056`,`毛渝南`,`MB586E3R16`,160,89,9],[`A0060`,`謝穎青`,`SVGAV2M`,1400,89,9],
+      [`A0009`,`朱金倉`,`SVGAP2M`,600,89,10],[`A0012`,`郭曜明`,`EIDE1RP`,1500,89,10],[`A0013`,`李進祿`,`EIDE2RP`,1800,89,10],[`A0014`,`林鵬翔`,`EIDE1RP`,1450,89,10],
+      [`A0018`,`朱金倉`,`MB586E7R16`,1280,89,10],[`A0022`,`吳國信`,`SVGAP2M`,410,89,10],[`A0024`,`吳國信`,`SCSIVB`,720,89,10],[`A0026`,`謝穎青`,`EIDE2RP`,180,89,10],
+      [`A0028`,`郭曜明`,`MB486V3R32`,220,89,11],[`A0029`,`張志輝`,`MB486P3R16`,520,89,11],[`A0032`,`林鵬翔`,`MB586V3R32`,120,89,11],[`A0037`,`吳美成`,`MB486P3R16`,1500,89,11],
+      [`A0039`,`陳雅賢`,`MB586P3R16`,980,89,11],[`A0018`,`朱金倉`,`MB586E7R16`,300,89,12],[`A0040`,`向大鵬`,`MB586V3R32`,820,89,12],[`A0042`,`王玉治`,`MB586E3R32`,600,89,12],
+      [`A0044`,`謝穎青`,`MB586E7R32`,600,89,12],[`A0045`,`吳美成`,`MB586E7R16`,900,89,12],
+      [`A0056`,`毛渝南`,`MB486P3R16`,220,90,3],[`A0006`,`毛渝南`,`MB486V3R16`,500,90,6],[`A0056`,`毛渝南`,`MB586E3R16`,280,90,7],[`A0011`,`毛渝南`,`MB586E3R16`,820,90,10],
+      [`A0042`,`王玉治`,`SVGAP1M`,300,90,3],[`A0001`,`王玉治`,`MB586E7R16`,400,90,5],[`A0007`,`王玉治`,`MB586P3R16`,1050,90,5],[`A0007`,`王玉治`,`MB486V3R32`,220,90,6],
+      [`A0040`,`向大鵬`,`MB586E7R32`,480,90,4],[`A0059`,`向大鵬`,`SVGAV1M`,900,90,4],[`A0047`,`向大鵬`,`EIDE2RP`,700,90,5],[`A0059`,`向大鵬`,`MB586V3R32`,300,90,6],
+      [`A0040`,`向大鵬`,`SVGAV1M`,180,90,9],[`A0043`,`朱金倉`,`SVGAP2M`,1000,90,4],[`A0009`,`朱金倉`,`MB486P3R32`,200,90,6],[`A0043`,`朱金倉`,`SCSIVB`,1100,90,8],
+      [`A0025`,`朱金倉`,`MB586E7R32`,800,90,9],[`A0002`,`吳美成`,`MB486V3R16`,150,90,3],[`A0037`,`吳美成`,`MB586E3R16`,150,90,3],[`A0037`,`吳美成`,`MB586V3R16`,300,90,4],
+      [`A0045`,`吳美成`,`SCSIVB`,800,90,4],[`A0045`,`吳美成`,`SVGAP2M`,2500,90,5],[`A0020`,`吳美成`,`SVGAV2M`,200,90,6],[`A0049`,`吳國信`,`MB486V3R32`,500,90,3],
+      [`A0024`,`吳國信`,`MB586E3R16`,120,90,8],[`A0022`,`吳國信`,`SVGAP2M`,800,90,10],[`A0031`,`李進祿`,`MB586P3R16`,260,90,1],[`A0013`,`李進祿`,`MB586E3R32`,880,90,6],
+      [`A0013`,`李進祿`,`MB586E7R16`,500,90,12],[`A0008`,`林玉堂`,`MB586V3R32`,600,90,1],[`A0058`,`林玉堂`,`MB586P3R16`,200,90,1],[`A0058`,`林玉堂`,`MB586E7R16`,560,90,2],
+      [`A0030`,`林玉堂`,`MB486P3R32`,380,90,5],[`A0008`,`林玉堂`,`MB486P3R16`,600,90,6],[`A0054`,`林鳳春`,`MB486V3R16`,800,90,2],[`A0054`,`林鳳春`,`MB586V3R16`,420,90,5],
+      [`A0036`,`林鳳春`,`MB586E3R32`,600,90,6],[`A0036`,`林鳳春`,`MB486V3R32`,600,90,11],[`A0051`,`林鵬翔`,`SCSIVB`,1050,90,1],[`A0032`,`林鵬翔`,`SCSIVB`,120,90,3],
+      [`A0034`,`林鵬翔`,`MB586E3R32`,950,90,8],[`A0053`,`林鵬翔`,`MB586V3R32`,400,90,11],[`A0050`,`張志輝`,`MB486P3R16`,620,90,5],[`A0023`,`張志輝`,`MB586E3R32`,720,90,6],
+      [`A0057`,`張志輝`,`MB586E7R32`,380,90,6],[`A0029`,`張志輝`,`MB486P3R16`,220,90,8],[`A0003`,`莊國雄`,`MB486V3R16`,140,90,3],[`A0005`,`莊國雄`,`MB486P3R16`,720,90,4],
+      [`A0038`,`莊國雄`,`MB586E7R32`,580,90,4],[`A0046`,`莊國雄`,`MB586P3R16`,900,90,8],[`A0028`,`郭曜明`,`MB486V3R32`,620,90,2],[`A0055`,`郭曜明`,`MB586E3R32`,440,90,5],
+      [`A0012`,`郭曜明`,`MB586E7R32`,700,90,11],[`A0010`,`陳雅賢`,`MB586E3R32`,580,90,1],[`A0041`,`陳雅賢`,`SVGAV2M`,180,90,4],[`A0010`,`陳雅賢`,`MB586P3R16`,280,90,6],
+      [`A0027`,`陳雅賢`,`MB486V3R16`,260,90,11],[`A0048`,`陳曉蘭`,`SVGAP1M`,1100,90,1],[`A0057`,`陳曉蘭`,`MB486P3R32`,300,90,8],[`A0038`,`陳曉蘭`,`SVGAV1M`,550,90,8],
+      [`A0060`,`謝穎青`,`MB586V3R16`,680,90,3],[`A0044`,`謝穎青`,`SCSIPB`,1020,90,4],[`A0026`,`謝穎青`,`EIDE2RP`,1180,90,7],[`A0060`,`謝穎青`,`SVGAV2M`,750,90,12]
+    ];
+
+    const DEPT_NAMES = {
+      A01: `顧問室`, B01: `總經理室`, C01: `研發一部`, C02: `研發二部`, C03: `研發三部`,
+      D01: `業務一部`, D02: `業務二部`, D03: `業務三部`, D04: `業務四部`,
+      E01: `採購部`, F01: `維修部`, G01: `資訊部`, H01: `企劃部`,
+      I01: `人事部`, J01: `行政部`, K01: `會計部`, L01: `圖書室`
+    };
+    const SALES_DEPTS = [`D01`, `D02`, `D03`, `D04`];
+    const PROD_CAT_NAMES = {
+      MB: `MB 主機板`,
+      SVGA: `SVGA 顯示卡`,
+      EIDE: `EIDE 控制卡`,
+      SCSI: `SCSI 介面卡`
+    };
+
+    // Build lookup maps & enriched records
+    const CUST_MAP = {};
+    DEPART_RAW.forEach(c => { CUST_MAP[c.id] = c; });
+
+    const EMP_MAP = {};
+    EMPOLEE_RAW.forEach(e => { EMP_MAP[e.name] = e; });
+
+    function getProdCat(prod) {
+      if (prod.startsWith(`MB`)) return `MB`;
+      if (prod.startsWith(`SVGA`)) return `SVGA`;
+      if (prod.startsWith(`EIDE`)) return `EIDE`;
+      if (prod.startsWith(`SCSI`)) return `SCSI`;
+      return `OTHER`;
+    }
+
+    function getProdGen(prod) {
+      if (prod.startsWith(`MB586`)) return `586 新世代主機板`;
+      if (prod.startsWith(`MB486`)) return `486 舊世代主機板`;
+      if (prod.startsWith(`SVGAP`)) return `PCI 介面顯示卡`;
+      if (prod.startsWith(`SVGAV`)) return `VESA 舊介面顯示卡`;
+      if (prod === `EIDE2RP`) return `二代 EIDE 控制卡`;
+      if (prod === `EIDE1RP`) return `一代 EIDE 控制卡`;
+      if (prod === `SCSIPB`) return `PCI SCSI 卡`;
+      if (prod === `SCSIVB`) return `VESA SCSI 卡`;
+      return `其他規格`;
+    }
+
+    const SALES_RECORDS = SALES_TUPLES.map((t, idx) => {
+      const cust = CUST_MAP[t[0]] || { id: t[0], name: t[0], city: `未知`, ind: `其他` };
+      const emp = EMP_MAP[t[1]] || { name: t[1], dept: `D01`, title: `業務` };
+      return {
+        idx: idx + 1,
+        custId: t[0],
+        custName: cust.name,
+        city: cust.city,
+        ind: cust.ind,
+        rep: t[1],
+        dept: emp.dept,
+        prod: t[2],
+        cat: getProdCat(t[2]),
+        gen: getProdGen(t[2]),
+        qty: t[3],
+        year: t[4],
+        month: t[5]
+      };
+    });
+
+    // =========================================================================
+    // 2. APPLICATION STATE & CSS TOKEN COLORS
+    // =========================================================================
+    const state = {
+      year: `ALL`,
+      dept: `ALL`,
+      cat: `ALL`,
+      industry: `ALL`,
+      city: `ALL`,
+      monthlyMode: `8889`,
+      prodView: `cat`,
+      drillDept: `D01`,
+      drillRep: `王玉治`,
+      ledgerSearch: ``,
+      ledgerMode: `tx`,
+      sortKey: `ym`,
+      sortDir: `asc`,
+      page: 1,
+      pageSize: 15,
+      showAllRows: false
+    };
+
+    const charts = {
+      deptYoy: null,
+      monthly: null,
+      product: null,
+      industry: null,
+      region: null,
+      repPareto: null
+    };
+
+    function cssVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function fmtNum(n) {
+      return Number(n || 0).toLocaleString(`zh-TW`);
+    }
+
+    function fmtPct(val, showSign) {
+      if (val === null || val === undefined || isNaN(val)) return `—`;
+      const fixed = val.toFixed(1);
+      if (showSign && val > 0) return `+${fixed}%`;
+      return `${fixed}%`;
+    }
+
+    // =========================================================================
+    // 3. FILTERING & COMPUTATION HELPERS
+    // =========================================================================
+    function getFilteredRecords(ignoreKey) {
+      return SALES_RECORDS.filter(r => {
+        if (ignoreKey !== `year` && state.year !== `ALL` && String(r.year) !== state.year) return false;
+        if (ignoreKey !== `dept` && state.dept !== `ALL` && r.dept !== state.dept) return false;
+        if (ignoreKey !== `cat` && state.cat !== `ALL` && r.cat !== state.cat) return false;
+        if (ignoreKey !== `industry` && state.industry !== `ALL` && r.ind !== state.industry) return false;
+        if (ignoreKey !== `city` && state.city !== `ALL` && r.city !== state.city) return false;
+        return true;
+      });
+    }
+
+    function initSlicerOptions() {
+      const indSet = Array.from(new Set(DEPART_RAW.map(c => c.ind)));
+      const indSel = document.getElementById(`filter-industry`);
+      if (indSel) {
+        indSet.forEach(ind => {
+          const opt = document.createElement(`option`);
+          opt.value = ind;
+          opt.textContent = ind;
+          indSel.appendChild(opt);
+        });
+      }
+
+      const citySet = Array.from(new Set(DEPART_RAW.map(c => c.city)));
+      const citySel = document.getElementById(`filter-city`);
+      if (citySel) {
+        citySet.forEach(ct => {
+          const opt = document.createElement(`option`);
+          opt.value = ct;
+          opt.textContent = ct;
+          citySel.appendChild(opt);
+        });
+      }
+    }
+
+    function renderOrgSummaryChips() {
+      const counts = {};
+      EMPOLEE_RAW.forEach(e => {
+        counts[e.dept] = (counts[e.dept] || 0) + 1;
+      });
+      const container = document.getElementById(`org-summary-chips`);
+      if (!container) return;
+      const html = Object.keys(counts).sort().map(d => {
+        const isSales = SALES_DEPTS.includes(d);
+        return `<span class="org-chip" style="${isSales ? `border-color:var(--outline);background:var(--primary-container);` : ``}">${d} ${DEPT_NAMES[d] || ``} <strong>${counts[d]}</strong>人</span>`;
+      }).join(``);
+      container.innerHTML = html;
+    }
+
+    function computeChurnMetrics(recordsNoYear) {
+      // Compare Year 88 vs Year 89 by customer within current non-year filters
+      const map = {};
+      recordsNoYear.forEach(r => {
+        if (!map[r.custId]) {
+          map[r.custId] = { custId: r.custId, name: r.custName, ind: r.ind, city: r.city, y88: 0, y89: 0, y90: 0 };
+        }
+        if (r.year === 88) map[r.custId].y88 += r.qty;
+        if (r.year === 89) map[r.custId].y89 += r.qty;
+        if (r.year === 90) map[r.custId].y90 += r.qty;
+      });
+      const declined = Object.values(map)
+        .filter(c => c.y88 > 0 && c.y89 < c.y88)
+        .map(c => ({ ...c, diff8889: c.y89 - c.y88, dropPct: ((c.y89 - c.y88) / c.y88) * 100 }))
+        .sort((a, b) => a.diff8889 - b.diff8889);
+      return declined;
+    }
+
+    // =========================================================================
+    // 4. RENDERING SECTIONS
+    // =========================================================================
+    function renderActiveFilterPills() {
+      const pills = [];
+      if (state.year !== `ALL`) pills.push({ key: `year`, label: `年度：${state.year}年` });
+      if (state.dept !== `ALL`) pills.push({ key: `dept`, label: `部門：${state.dept} ${DEPT_NAMES[state.dept]}` });
+      if (state.cat !== `ALL`) pills.push({ key: `cat`, label: `產品：${PROD_CAT_NAMES[state.cat]}` });
+      if (state.industry !== `ALL`) pills.push({ key: `industry`, label: `行業：${state.industry}` });
+      if (state.city !== `ALL`) pills.push({ key: `city`, label: `縣市：${state.city}` });
+
+      const el = document.getElementById(`active-filter-pills`);
+      if (el) {
+        if (pills.length === 0) {
+          el.innerHTML = `<span style="font-size:var(--label-size);color:var(--on-surface-variant);">目前顯示全部未篩選資料（${DEPART_RAW.length} 家客戶 · ${SALES_RECORDS.length} 筆交易）</span>`;
+        } else {
+          el.innerHTML = pills.map(p =>
+            `<span class="filter-tag">${p.label}<button type="button" aria-label="清除${p.label}" onclick="clearSingleFilter('${p.key}')">×</button></span>`
+          ).join(``);
+        }
+      }
+
+      const filtered = getFilteredRecords();
+      const scopeEl = document.getElementById(`global-scope-readout`);
+      if (scopeEl) {
+        const prefix = pills.length === 0 ? `全公司（88–90年` : `已套用 ${pills.length} 項篩選（`;
+        scopeEl.innerHTML = `<span>檢視範圍：${prefix} · ${filtered.length} 筆交易 · ${fmtNum(filtered.reduce((s, r) => s + r.qty, 0))} 件）</span>`;
+      }
+    }
+
+    function renderKPIs(filtered, noYearFiltered) {
+      const totalQty = filtered.reduce((s, r) => s + r.qty, 0);
+      const y88 = noYearFiltered.filter(r => r.year === 88).reduce((s, r) => s + r.qty, 0);
+      const y89 = noYearFiltered.filter(r => r.year === 89).reduce((s, r) => s + r.qty, 0);
+      const y90 = noYearFiltered.filter(r => r.year === 90).reduce((s, r) => s + r.qty, 0);
+
+      const elTotal = document.getElementById(`kpi-total-qty`);
+      const elYearSub = document.getElementById(`kpi-year-breakdown`);
+      const elTxCount = document.getElementById(`kpi-tx-count`);
+      if (elTotal) elTotal.textContent = `${fmtNum(totalQty)} 件`;
+      if (elYearSub) elYearSub.textContent = `88年 ${fmtNum(y88)} ｜ 89年 ${fmtNum(y89)} ｜ 90年 ${fmtNum(y90)}`;
+      if (elTxCount) elTxCount.textContent = `${filtered.length} 筆成交明細`;
+
+      const yoy89 = y88 > 0 ? ((y89 - y88) / y88) * 100 : null;
+      const yoy90 = y89 > 0 ? ((y90 - y89) / y89) * 100 : null;
+      const elYoyMain = document.getElementById(`kpi-yoy-main`);
+      const elYoySub = document.getElementById(`kpi-yoy-sub`);
+      const elYoyBadge = document.getElementById(`kpi-yoy-badge`);
+      if (elYoyMain) {
+        if (state.year === `90`) elYoyMain.textContent = fmtPct(yoy90, true);
+        else if (state.year === `89`) elYoyMain.textContent = fmtPct(yoy89, true);
+        else elYoyMain.textContent = `${fmtPct(yoy89, true)} / ${fmtPct(yoy90, true)}`;
+      }
+      if (elYoySub) elYoySub.textContent = `89 vs 88：${fmtPct(yoy89, true)} ｜ 90 vs 89：${fmtPct(yoy90, true)}`;
+      if (elYoyBadge) {
+        const refVal = state.year === `90` ? yoy90 : yoy89;
+        elYoyBadge.className = `figure-delta ${refVal !== null && refVal >= 0 ? `delta-pos` : `delta-neg`}`;
+        elYoyBadge.textContent = refVal !== null && refVal >= 0 ? `區間呈現正成長` : `跨期出貨呈現衰退`;
+      }
+
+      // Dept Champion
+      const deptTotals = {};
+      SALES_DEPTS.forEach(d => { deptTotals[d] = 0; });
+      filtered.forEach(r => { deptTotals[r.dept] = (deptTotals[r.dept] || 0) + r.qty; });
+      const sortedDepts = Object.entries(deptTotals).sort((a, b) => b[1] - a[1]);
+      const topDept = sortedDepts[0];
+      const elTopDept = document.getElementById(`kpi-top-dept`);
+      const elTopDeptSub = document.getElementById(`kpi-top-dept-sub`);
+      const elTopDeptShare = document.getElementById(`kpi-top-dept-share`);
+      if (elTopDept && topDept) {
+        elTopDept.textContent = topDept[1] > 0 ? `${topDept[0]} ${DEPT_NAMES[topDept[0]]}` : `無成交`;
+        const runner = sortedDepts[1];
+        if (elTopDeptSub) elTopDeptSub.textContent = `冠軍 ${fmtNum(topDept[1])} 件 ｜ 次席 ${runner[0]} ${fmtNum(runner[1])} 件`;
+        const share = totalQty > 0 ? (topDept[1] / totalQty) * 100 : 0;
+        if (elTopDeptShare) elTopDeptShare.textContent = `貢獻全區間 ${share.toFixed(1)}%`;
+      }
+
+      // Top 10 Customers Concentration
+      const custTotals = {};
+      filtered.forEach(r => { custTotals[r.custId] = (custTotals[r.custId] || 0) + r.qty; });
+      const custArr = Object.values(custTotals).sort((a, b) => b - a);
+      const top10Sum = custArr.slice(0, 10).reduce((s, v) => s + v, 0);
+      const top10Pct = totalQty > 0 ? (top10Sum / totalQty) * 100 : 0;
+      const elTop10 = document.getElementById(`kpi-top10-share`);
+      const elTop10Sub = document.getElementById(`kpi-top10-sub`);
+      const elTop10Badge = document.getElementById(`kpi-top10-badge`);
+      if (elTop10) elTop10.textContent = `${top10Pct.toFixed(1)}%`;
+      if (elTop10Sub) elTop10Sub.textContent = `前十大客戶 ${fmtNum(top10Sum)} 件（共 ${custArr.length} 家活躍）`;
+      if (elTop10Badge) elTop10Badge.textContent = top10Pct >= 40 ? `前十大集中度超過四成` : `客源分散度相對均衡`;
+
+      // Churn Alert (88 -> 89 top declining accounts)
+      const declined = computeChurnMetrics(noYearFiltered);
+      const topDeclined = declined.slice(0, 5);
+      const churnLoss = Math.abs(topDeclined.reduce((s, c) => s + c.diff8889, 0));
+      const totalLoss = Math.abs(declined.reduce((s, c) => s + c.diff8889, 0));
+      const elChurn = document.getElementById(`kpi-churn-qty`);
+      const elChurnSub = document.getElementById(`kpi-churn-sub`);
+      const elChurnBadge = document.getElementById(`kpi-churn-badge`);
+      if (elChurn) elChurn.textContent = `${fmtNum(churnLoss)} 件`;
+      if (elChurnSub) elChurnSub.textContent = `前5大衰退戶減量（全部衰退戶共減 ${fmtNum(totalLoss)} 件）`;
+      if (elChurnBadge) elChurnBadge.textContent = `${declined.length} 家客戶 89年出貨低於 88年`;
+    }
+
+    function renderDeptSection(filtered, noYearFiltered) {
+      const noDeptNoYear = getFilteredRecords(`dept`).filter(r => state.year === `ALL` || true);
+      // Use records filtered by cat/ind/city (ignoring year & dept so table shows full 88/89/90 comparison for D01-D04)
+      const scopeBase = SALES_RECORDS.filter(r => {
+        if (state.cat !== `ALL` && r.cat !== state.cat) return false;
+        if (state.industry !== `ALL` && r.ind !== state.industry) return false;
+        if (state.city !== `ALL` && r.city !== state.city) return false;
+        return true;
+      });
+
+      const rows = SALES_DEPTS.map(d => {
+        const dr = scopeBase.filter(r => r.dept === d);
+        const y88 = dr.filter(r => r.year === 88).reduce((s, r) => s + r.qty, 0);
+        const y89 = dr.filter(r => r.year === 89).reduce((s, r) => s + r.qty, 0);
+        const y90 = dr.filter(r => r.year === 90).reduce((s, r) => s + r.qty, 0);
+        const sum = state.year === `88` ? y88 : state.year === `89` ? y89 : state.year === `90` ? y90 : (y88 + y89 + y90);
+        const yoy89 = y88 > 0 ? ((y89 - y88) / y88) * 100 : null;
+        const yoy90 = y89 > 0 ? ((y90 - y89) / y89) * 100 : null;
+        const activeReps = new Set(dr.map(r => r.rep)).size;
+        return { d, y88, y89, y90, sum, yoy89, yoy90, activeReps };
+      });
+
+      const grandSum = rows.reduce((s, x) => s + x.sum, 0);
+      const grand88 = rows.reduce((s, x) => s + x.y88, 0);
+      const grand89 = rows.reduce((s, x) => s + x.y89, 0);
+      const grand90 = rows.reduce((s, x) => s + x.y90, 0);
+
+      const tbody = document.getElementById(`dept-summary-tbody`);
+      if (tbody) {
+        tbody.innerHTML = rows.map(r => {
+          const share = grandSum > 0 ? (r.sum / grandSum) * 100 : 0;
+          const sel = state.dept === r.d ? `is-selected` : ``;
+          const yoy89Cls = r.yoy89 !== null && r.yoy89 >= 0 ? `delta-pos` : `delta-neg`;
+          const yoy90Cls = r.yoy90 !== null && r.yoy90 >= 0 ? `delta-pos` : `delta-neg`;
+          return `<tr class="clickable-row ${sel}" onclick="toggleDeptFilter('${r.d}')">
+            <td><span class="dept-badge">${r.d}</span> ${DEPT_NAMES[r.d]}</td>
+            <td class="num">${fmtNum(r.y88)}</td>
+            <td class="num">${fmtNum(r.y89)}</td>
+            <td class="num">${fmtNum(r.y90)}</td>
+            <td class="num"><strong>${fmtNum(r.sum)}</strong> <span style="color:var(--on-surface-variant);font-size:0.75rem;">(${share.toFixed(1)}%)</span></td>
+            <td class="num"><span class="heat-cell ${yoy89Cls}">${fmtPct(r.yoy89, true)}</span></td>
+            <td class="num"><span class="heat-cell ${yoy90Cls}">${fmtPct(r.yoy90, true)}</span></td>
+            <td class="num">${r.activeReps} / 5</td>
+          </tr>`;
+        }).join(``);
+      }
+
+      const tfoot = document.getElementById(`dept-summary-tfoot`);
+      if (tfoot) {
+        const gYoy89 = grand88 > 0 ? ((grand89 - grand88) / grand88) * 100 : null;
+        const gYoy90 = grand89 > 0 ? ((grand90 - grand89) / grand89) * 100 : null;
+        tfoot.innerHTML = `<tr>
+          <td>全業務部門合計</td>
+          <td class="num">${fmtNum(grand88)}</td>
+          <td class="num">${fmtNum(grand89)}</td>
+          <td class="num">${fmtNum(grand90)}</td>
+          <td class="num">${fmtNum(grandSum)} (100%)</td>
+          <td class="num">${fmtPct(gYoy89, true)}</td>
+          <td class="num">${fmtPct(gYoy90, true)}</td>
+          <td class="num">16 / 20</td>
+        </tr>`;
+      }
+
+      // Churn Watch Strip
+      const declined = computeChurnMetrics(noYearFiltered);
+      const top3 = declined.slice(0, 3).map(c => `${c.name.replace(/股份有限公司|\(股\)公司|有限公司/g, ``)}(${fmtNum(c.diff8889)})`).join(`、`);
+      const stripEl = document.getElementById(`churn-watch-text`);
+      if (stripEl) {
+        stripEl.innerHTML = declined.length > 0
+          ? `<strong>88→89 大客戶流失預警：</strong>最大減量戶為 ${top3}；前 5 大衰退客戶共減少 ${fmtNum(Math.abs(declined.slice(0, 5).reduce((s, c) => s + c.diff8889, 0)))} 件。`
+          : `目前篩選條件下無 88→89 年度衰退客戶。`;
+      }
+
+      // Chart: Dept Grouped Bar
+      const ctx = document.getElementById(`chart-dept-yoy`);
+      if (!ctx) return;
+      if (charts.deptYoy) charts.deptYoy.destroy();
+      charts.deptYoy = new Chart(ctx, {
+        type: `bar`,
+        data: {
+          labels: rows.map(r => `${r.d} ${DEPT_NAMES[r.d]}`),
+          datasets: [
+            { label: `88 年`, data: rows.map(r => r.y88), backgroundColor: cssVar(`--data-1`) },
+            { label: `89 年`, data: rows.map(r => r.y89), backgroundColor: cssVar(`--data-2`) },
+            { label: `90 年`, data: rows.map(r => r.y90), backgroundColor: cssVar(`--data-3`) }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          onClick: (evt, elements) => {
+            if (elements.length > 0) {
+              const d = rows[elements[0].index].d;
+              toggleDeptFilter(d);
+            }
+          },
+          plugins: {
+            legend: { position: `top`, align: `start`, labels: { boxWidth: 12, font: { size: 12 } } }
+          },
+          scales: {
+            y: { beginAtZero: true, grid: { color: cssVar(`--outline-variant`) }, ticks: { font: { family: cssVar(`--font-label`), size: 11 } } },
+            x: { grid: { display: false }, ticks: { font: { size: 12 } } }
+          }
+        }
+      });
+    }
+
+    function renderMonthlyChart() {
+      const scopeBase = getFilteredRecords(`year`);
+      const months = Array.from({ length: 12 }, (_, i) => i + 1);
+      const m88 = months.map(m => scopeBase.filter(r => r.year === 88 && r.month === m).reduce((s, r) => s + r.qty, 0));
+      const m89 = months.map(m => scopeBase.filter(r => r.year === 89 && r.month === m).reduce((s, r) => s + r.qty, 0));
+      const m90 = months.map(m => scopeBase.filter(r => r.year === 90 && r.month === m).reduce((s, r) => s + r.qty, 0));
+      const yoy = months.map((_, i) => m88[i] > 0 ? Number((((m89[i] - m88[i]) / m88[i]) * 100).toFixed(1)) : null);
+
+      const ctx = document.getElementById(`chart-monthly`);
+      if (!ctx) return;
+      if (charts.monthly) charts.monthly.destroy();
+
+      if (state.monthlyMode === `8889`) {
+        charts.monthly = new Chart(ctx, {
+          type: `bar`,
+          data: {
+            labels: months.map(m => `${m}月`),
+            datasets: [
+              { label: `88年銷量`, data: m88, backgroundColor: cssVar(`--data-1`), yAxisID: `y`, order: 2 },
+              { label: `89年銷量`, data: m89, backgroundColor: cssVar(`--data-2`), yAxisID: `y`, order: 3 },
+              {
+                label: `89 vs 88 成長率(%)`,
+                data: yoy,
+                type: `line`,
+                borderColor: cssVar(`--error`),
+                backgroundColor: cssVar(`--error`),
+                borderWidth: 2,
+                pointRadius: 3.5,
+                tension: 0.2,
+                yAxisID: `y1`,
+                order: 1
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: `index`, intersect: false },
+            plugins: {
+              legend: { position: `top`, align: `start`, labels: { boxWidth: 12, font: { size: 11 } } }
+            },
+            scales: {
+              y: {
+                type: `linear`,
+                position: `left`,
+                beginAtZero: true,
+                grid: { color: cssVar(`--outline-variant`) },
+                ticks: { font: { family: cssVar(`--font-label`), size: 11 } }
+              },
+              y1: {
+                type: `linear`,
+                position: `right`,
+                grid: { drawOnChartArea: false },
+                ticks: {
+                  callback: v => `${v}%`,
+                  font: { family: cssVar(`--font-label`), size: 11 }
+                }
+              },
+              x: { grid: { display: false } }
+            }
+          }
+        });
+      } else {
+        charts.monthly = new Chart(ctx, {
+          type: `bar`,
+          data: {
+            labels: months.map(m => `${m}月`),
+            datasets: [
+              { label: `88年銷量`, data: m88, backgroundColor: cssVar(`--data-1`) },
+              { label: `89年銷量`, data: m89, backgroundColor: cssVar(`--data-2`) },
+              { label: `90年銷量`, data: m90, backgroundColor: cssVar(`--data-3`) }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: `index`, intersect: false },
+            plugins: {
+              legend: { position: `top`, align: `start`, labels: { boxWidth: 12, font: { size: 11 } } }
+            },
+            scales: {
+              y: { beginAtZero: true, grid: { color: cssVar(`--outline-variant`) }, ticks: { font: { family: cssVar(`--font-label`), size: 11 } } },
+              x: { grid: { display: false } }
+            }
+          }
+        });
+      }
+    }
+
+    function renderProductSection() {
+      const scopeNoYear = getFilteredRecords(`year`);
+      const cats = [`MB`, `SVGA`, `EIDE`, `SCSI`];
+
+      // SKU Matrix aggregation
+      const skuMap = {};
+      scopeNoYear.forEach(r => {
+        if (!skuMap[r.prod]) {
+          skuMap[r.prod] = { prod: r.prod, cat: r.cat, gen: r.gen, y88: 0, y89: 0, y90: 0 };
+        }
+        if (r.year === 88) skuMap[r.prod].y88 += r.qty;
+        if (r.year === 89) skuMap[r.prod].y89 += r.qty;
+        if (r.year === 90) skuMap[r.prod].y90 += r.qty;
+      });
+
+      const skuList = Object.values(skuMap).map(s => {
+        const sum = state.year === `88` ? s.y88 : state.year === `89` ? s.y89 : state.year === `90` ? s.y90 : (s.y88 + s.y89 + s.y90);
+        const diff = s.y89 - s.y88;
+        const pct = s.y88 > 0 ? (diff / s.y88) * 100 : (s.y89 > 0 ? 100 : 0);
+        let status = `平穩整理`;
+        let cls = `delta-neutral`;
+        if (s.y88 === 0 && s.y89 > 0) { status = `新世代爆發上市`; cls = `delta-pos`; }
+        else if (pct >= 25) { status = `主力成長接棒`; cls = `delta-pos`; }
+        else if (pct <= -50) { status = `舊世代劇烈衰退`; cls = `delta-neg`; }
+        else if (diff < 0) { status = `溫和退場`; cls = `delta-warn`; }
+        return { ...s, sum, diff, pct, status, cls };
+      }).sort((a, b) => b.sum - a.sum);
+
+      const tbody = document.getElementById(`sku-matrix-tbody`);
+      if (tbody) {
+        tbody.innerHTML = skuList.map(s => `<tr class="clickable-row" onclick="toggleCatFilter('${s.cat}')">
+          <td><span class="code-badge">${s.prod}</span></td>
+          <td>${PROD_CAT_NAMES[s.cat]}</td>
+          <td style="color:var(--on-surface-variant);font-size:0.8rem;">${s.gen}</td>
+          <td class="num">${fmtNum(s.y88)}</td>
+          <td class="num">${fmtNum(s.y89)}</td>
+          <td class="num">${fmtNum(s.y90)}</td>
+          <td class="num"><strong>${fmtNum(s.sum)}</strong></td>
+          <td class="num" style="color:${s.diff >= 0 ? `var(--positive)` : `var(--error)`};font-weight:600;">${s.diff >= 0 ? `+` : ``}${fmtNum(s.diff)}</td>
+          <td><span class="heat-cell ${s.cls}">${s.status}</span></td>
+        </tr>`).join(``);
+      }
+
+      // Chart
+      const ctx = document.getElementById(`chart-product`);
+      if (!ctx) return;
+      if (charts.product) charts.product.destroy();
+
+      if (state.prodView === `cat`) {
+        const c88 = cats.map(c => scopeNoYear.filter(r => r.cat === c && r.year === 88).reduce((s, r) => s + r.qty, 0));
+        const c89 = cats.map(c => scopeNoYear.filter(r => r.cat === c && r.year === 89).reduce((s, r) => s + r.qty, 0));
+        const c90 = cats.map(c => scopeNoYear.filter(r => r.cat === c && r.year === 90).reduce((s, r) => s + r.qty, 0));
+
+        charts.product = new Chart(ctx, {
+          type: `bar`,
+          data: {
+            labels: cats.map(c => PROD_CAT_NAMES[c]),
+            datasets: [
+              { label: `88 年`, data: c88, backgroundColor: cssVar(`--data-1`) },
+              { label: `89 年`, data: c89, backgroundColor: cssVar(`--data-2`) },
+              { label: `90 年`, data: c90, backgroundColor: cssVar(`--data-3`) }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            onClick: (evt, elements) => {
+              if (elements.length > 0) toggleCatFilter(cats[elements[0].index]);
+            },
+            plugins: { legend: { position: `top`, align: `start`, labels: { boxWidth: 12, font: { size: 11 } } } },
+            scales: {
+              y: { beginAtZero: true, grid: { color: cssVar(`--outline-variant`) }, ticks: { font: { family: cssVar(`--font-label`), size: 11 } } },
+              x: { grid: { display: false } }
+            }
+          }
+        });
+      } else {
+        const topSkus = skuList.slice(0, 10);
+        charts.product = new Chart(ctx, {
+          type: `bar`,
+          data: {
+            labels: topSkus.map(s => s.prod),
+            datasets: [
+              { label: `88 年`, data: topSkus.map(s => s.y88), backgroundColor: cssVar(`--data-1`) },
+              { label: `89 年`, data: topSkus.map(s => s.y89), backgroundColor: cssVar(`--data-2`) },
+              { label: `90 年`, data: topSkus.map(s => s.y90), backgroundColor: cssVar(`--data-3`) }
+            ]
+          },
+          options: {
+            indexAxis: `y`,
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: `top`, align: `start`, labels: { boxWidth: 12, font: { size: 11 } } } },
+            scales: {
+              x: { beginAtZero: true, grid: { color: cssVar(`--outline-variant`) }, ticks: { font: { family: cssVar(`--font-label`), size: 11 } } },
+              y: { grid: { display: false }, ticks: { font: { family: cssVar(`--font-label`), size: 11 } } }
+            }
+          }
+        });
+      }
+    }
+
+    function renderIndustryAndRegion(filtered, noYearFiltered) {
+      // Industry aggregation
+      const indSource = getFilteredRecords(`industry`);
+      const indMap = {};
+      indSource.forEach(r => {
+        if (!indMap[r.ind]) indMap[r.ind] = { ind: r.ind, qty: 0, custs: new Set() };
+        indMap[r.ind].qty += r.qty;
+        indMap[r.ind].custs.add(r.custId);
+      });
+      const indList = Object.values(indMap).sort((a, b) => b.qty - a.qty);
+      const indTotal = indList.reduce((s, x) => s + x.qty, 0);
+
+      const indTbody = document.getElementById(`industry-tbody`);
+      if (indTbody) {
+        indTbody.innerHTML = indList.map(x => {
+          const pct = indTotal > 0 ? (x.qty / indTotal) * 100 : 0;
+          const sel = state.industry === x.ind ? `is-selected` : ``;
+          return `<tr class="clickable-row ${sel}" onclick="toggleIndustryFilter('${x.ind}')">
+            <td><strong>${x.ind}</strong></td>
+            <td class="num">${x.custs.size}</td>
+            <td class="num">${fmtNum(x.qty)}</td>
+            <td class="num">${pct.toFixed(1)}%</td>
+          </tr>`;
+        }).join(``);
+      }
+
+      const palette = [
+        cssVar(`--data-1`), cssVar(`--data-2`), cssVar(`--data-3`), cssVar(`--data-4`),
+        cssVar(`--data-5`), cssVar(`--data-context`), cssVar(`--outline`), cssVar(`--secondary`), cssVar(`--tertiary`)
+      ];
+      const ctxInd = document.getElementById(`chart-industry`);
+      if (ctxInd) {
+        if (charts.industry) charts.industry.destroy();
+        charts.industry = new Chart(ctxInd, {
+          type: `doughnut`,
+          data: {
+            labels: indList.map(x => x.ind),
+            datasets: [{ data: indList.map(x => x.qty), backgroundColor: indList.map((_, i) => palette[i % palette.length]), borderWidth: 1, borderColor: cssVar(`--surface-container-low`) }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: `58%`,
+            onClick: (evt, elements) => {
+              if (elements.length > 0) toggleIndustryFilter(indList[elements[0].index].ind);
+            },
+            plugins: {
+              legend: { position: `right`, labels: { boxWidth: 12, font: { size: 11 } } }
+            }
+          }
+        });
+      }
+
+      // Region aggregation (ignoring city filter and year filter for multi-year comparison)
+      const regSource = SALES_RECORDS.filter(r => {
+        if (state.dept !== `ALL` && r.dept !== state.dept) return false;
+        if (state.cat !== `ALL` && r.cat !== state.cat) return false;
+        if (state.industry !== `ALL` && r.ind !== state.industry) return false;
+        return true;
+      });
+      const regMap = {};
+      regSource.forEach(r => {
+        if (!regMap[r.city]) regMap[r.city] = { city: r.city, custs: new Set(), y88: 0, y89: 0, y90: 0 };
+        regMap[r.city].custs.add(r.custId);
+        if (r.year === 88) regMap[r.city].y88 += r.qty;
+        if (r.year === 89) regMap[r.city].y89 += r.qty;
+        if (r.year === 90) regMap[r.city].y90 += r.qty;
+      });
+      const regList = Object.values(regMap).map(x => {
+        const sum = state.year === `88` ? x.y88 : state.year === `89` ? x.y89 : state.year === `90` ? x.y90 : (x.y88 + x.y89 + x.y90);
+        const yoy = x.y88 > 0 ? ((x.y89 - x.y88) / x.y88) * 100 : null;
+        return { ...x, sum, yoy };
+      }).sort((a, b) => b.sum - a.sum);
+      const regTotal = regList.reduce((s, x) => s + x.sum, 0);
+
+      const regTbody = document.getElementById(`region-tbody`);
+      if (regTbody) {
+        regTbody.innerHTML = regList.map(x => {
+          const pct = regTotal > 0 ? (x.sum / regTotal) * 100 : 0;
+          const sel = state.city === x.city ? `is-selected` : ``;
+          const yCls = x.yoy !== null && x.yoy >= 0 ? `delta-pos` : `delta-neg`;
+          return `<tr class="clickable-row ${sel}" onclick="toggleCityFilter('${x.city}')">
+            <td><strong>${x.city}</strong></td>
+            <td class="num">${x.custs.size}</td>
+            <td class="num">${fmtNum(x.y88)}</td>
+            <td class="num">${fmtNum(x.y89)}</td>
+            <td class="num">${fmtNum(x.y90)}</td>
+            <td class="num"><strong>${fmtNum(x.sum)}</strong> (${pct.toFixed(1)}%)</td>
+            <td class="num"><span class="heat-cell ${yCls}">${fmtPct(x.yoy, true)}</span></td>
+          </tr>`;
+        }).join(``);
+      }
+
+      const ctxReg = document.getElementById(`chart-region`);
+      if (ctxReg) {
+        if (charts.region) charts.region.destroy();
+        charts.region = new Chart(ctxReg, {
+          type: `bar`,
+          data: {
+            labels: regList.map(x => x.city),
+            datasets: [
+              { label: `88 年`, data: regList.map(x => x.y88), backgroundColor: cssVar(`--data-1`) },
+              { label: `89 年`, data: regList.map(x => x.y89), backgroundColor: cssVar(`--data-2`) },
+              { label: `90 年`, data: regList.map(x => x.y90), backgroundColor: cssVar(`--data-3`) }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            onClick: (evt, elements) => {
+              if (elements.length > 0) toggleCityFilter(regList[elements[0].index].city);
+            },
+            plugins: { legend: { position: `top`, align: `start`, labels: { boxWidth: 12, font: { size: 11 } } } },
+            scales: {
+              y: { beginAtZero: true, grid: { color: cssVar(`--outline-variant`) }, ticks: { font: { family: cssVar(`--font-label`), size: 11 } } },
+              x: { grid: { display: false } }
+            }
+          }
+        });
+      }
+
+      // Churn Watchlist Cards
+      const allDeclined = computeChurnMetrics(noYearFiltered);
+      const declined = allDeclined.slice(0, 6);
+      const churnSub = document.getElementById(`churn-panel-sub`);
+      if (churnSub) {
+        const sumTop6 = Math.abs(declined.reduce((s, c) => s + c.diff8889, 0));
+        churnSub.textContent = allDeclined.length > 0
+          ? `針對 88 年採購大戶於 89 年明顯減量或停購之客戶進行風險預警（前 ${declined.length} 大衰退戶合計減量 ${fmtNum(sumTop6)} 件）`
+          : `目前篩選條件下無 88→89 年度衰退客戶`;
+      }
+      const churnGrid = document.getElementById(`churn-cards-grid`);
+      if (churnGrid) {
+        if (declined.length === 0) {
+          churnGrid.innerHTML = `<div style="color:var(--on-surface-variant);font-size:0.85rem;">目前篩選條件下無大幅衰退客戶。</div>`;
+        } else {
+          churnGrid.innerHTML = declined.map(c => `<div class="churn-card">
+            <div>
+              <div style="font-weight:600;font-size:0.88rem;">${c.custId} ${c.name}</div>
+              <div style="font-size:0.76rem;color:var(--on-surface-variant);">${c.ind} · ${c.city} ｜ 88年 ${fmtNum(c.y88)} → 89年 ${fmtNum(c.y89)}（90年 ${fmtNum(c.y90)}）</div>
+            </div>
+            <div style="text-align:right;white-space:nowrap;">
+              <div style="font-family:var(--font-label);font-weight:700;color:var(--error);">${fmtNum(c.diff8889)} 件</div>
+              <div style="font-family:var(--font-label);font-size:0.74rem;color:var(--error);">${fmtPct(c.dropPct, false)}</div>
+            </div>
+          </div>`).join(``);
+        }
+      }
+    }
+
+    function renderRepParetoAndDrilldown(filtered) {
+      // All 16 active sales reps
+      const activeSalesReps = EMPOLEE_RAW.filter(e => SALES_DEPTS.includes(e.dept) && e.title !== `業務助理`);
+      const repTotals = {};
+      activeSalesReps.forEach(e => { repTotals[e.name] = { name: e.name, dept: e.dept, title: e.title, qty: 0 }; });
+      filtered.forEach(r => {
+        if (!repTotals[r.rep]) repTotals[r.rep] = { name: r.rep, dept: r.dept, title: `業務`, qty: 0 };
+        repTotals[r.rep].qty += r.qty;
+      });
+
+      const ranked = Object.values(repTotals).sort((a, b) => b.qty - a.qty);
+      const totalAll = ranked.reduce((s, x) => s + x.qty, 0);
+      let running = 0;
+      const cumPct = ranked.map(x => {
+        running += x.qty;
+        return totalAll > 0 ? Number(((running / totalAll) * 100).toFixed(1)) : 0;
+      });
+
+      const deptColors = {
+        D01: cssVar(`--data-1`),
+        D02: cssVar(`--data-2`),
+        D03: cssVar(`--data-3`),
+        D04: cssVar(`--data-4`)
+      };
+
+      const ctxRep = document.getElementById(`chart-rep-pareto`);
+      if (ctxRep) {
+        if (charts.repPareto) charts.repPareto.destroy();
+        charts.repPareto = new Chart(ctxRep, {
+          type: `bar`,
+          data: {
+            labels: ranked.map(x => `${x.name} (${x.dept})`),
+            datasets: [
+              {
+                label: `個人銷量 (件)`,
+                data: ranked.map(x => x.qty),
+                backgroundColor: ranked.map(x => deptColors[x.dept] || cssVar(`--data-1`)),
+                yAxisID: `y`,
+                order: 2
+              },
+              {
+                label: `累計貢獻佔比 (%)`,
+                data: cumPct,
+                type: `line`,
+                borderColor: cssVar(`--error`),
+                backgroundColor: cssVar(`--error`),
+                borderWidth: 2,
+                pointRadius: 3,
+                tension: 0.2,
+                yAxisID: `y1`,
+                order: 1
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            onClick: (evt, elements) => {
+              if (elements.length > 0) {
+                const picked = ranked[elements[0].index];
+                selectDrillDeptAndRep(picked.dept, picked.name);
+              }
+            },
+            plugins: {
+              legend: { position: `top`, align: `start`, labels: { boxWidth: 12, font: { size: 11 } } },
+              tooltip: {
+                callbacks: {
+                  afterLabel: ctx => ctx.datasetIndex === 0 ? `點擊可下鑽檢視該業務客戶明細` : ``
+                }
+              }
+            },
+            scales: {
+              y: { beginAtZero: true, grid: { color: cssVar(`--outline-variant`) }, ticks: { font: { family: cssVar(`--font-label`), size: 11 } } },
+              y1: {
+                position: `right`,
+                min: 0,
+                max: 100,
+                grid: { drawOnChartArea: false },
+                ticks: { callback: v => `${v}%`, font: { family: cssVar(`--font-label`), size: 11 } }
+              },
+              x: { grid: { display: false }, ticks: { font: { size: 11 } } }
+            }
+          }
+        });
+      }
+
+      // Tier 1: Dept List
+      const deptListEl = document.getElementById(`drill-dept-list`);
+      if (deptListEl) {
+        deptListEl.innerHTML = SALES_DEPTS.map(d => {
+          const staffCount = EMPOLEE_RAW.filter(e => e.dept === d).length;
+          const mgr = EMPOLEE_RAW.find(e => e.dept === d && e.title === `業務經理`);
+          const qty = filtered.filter(r => r.dept === d).reduce((s, r) => s + r.qty, 0);
+          const sel = state.drillDept === d ? `is-selected` : ``;
+          return `<button type="button" class="drill-item ${sel}" onclick="selectDrillDept('${d}')">
+            <div class="drill-item-main">
+              <span class="drill-item-title">${d} ${DEPT_NAMES[d]}</span>
+              <span class="drill-item-sub">經理：${mgr ? mgr.name : `—`} ｜ 編制 ${staffCount} 人</span>
+            </div>
+            <div class="drill-item-val">${fmtNum(qty)} 件</div>
+          </button>`;
+        }).join(``);
+      }
+
+      // Tier 2: Reps in selected drillDept
+      const deptReps = EMPOLEE_RAW.filter(e => e.dept === state.drillDept);
+      const repHeading = document.getElementById(`drill-rep-heading`);
+      if (repHeading) repHeading.textContent = `第二層：${state.drillDept} ${DEPT_NAMES[state.drillDept]} 人員 (${deptReps.length}人)`;
+
+      const repListEl = document.getElementById(`drill-rep-list`);
+      if (repListEl) {
+        repListEl.innerHTML = deptReps.map(e => {
+          const qty = filtered.filter(r => r.rep === e.name).reduce((s, r) => s + r.qty, 0);
+          const sel = state.drillRep === e.name ? `is-selected` : ``;
+          return `<button type="button" class="drill-item ${sel}" onclick="selectDrillRep('${e.name}')">
+            <div class="drill-item-main">
+              <span class="drill-item-title">${e.name} <span style="font-weight:400;color:var(--on-surface-variant);font-size:0.8rem;">${e.title}</span></span>
+              <span class="drill-item-sub">${e.city} ｜ 月薪 NT$ ${fmtNum(e.salary)} ｜ 年假 ${e.leave} 天</span>
+            </div>
+            <div class="drill-item-val">${e.title === `業務助理` ? `支援無業績` : `${fmtNum(qty)} 件`}</div>
+          </button>`;
+        }).join(``);
+      }
+
+      // Tier 3: Selected Rep Profile & Client/Product Details
+      const repObj = EMP_MAP[state.drillRep] || deptReps[0];
+      const repTx = filtered.filter(r => r.rep === repObj.name);
+      const repSum = repTx.reduce((s, r) => s + r.qty, 0);
+      const rep88 = SALES_RECORDS.filter(r => r.rep === repObj.name && r.year === 88).reduce((s, r) => s + r.qty, 0);
+      const rep89 = SALES_RECORDS.filter(r => r.rep === repObj.name && r.year === 89).reduce((s, r) => s + r.qty, 0);
+      const rep90 = SALES_RECORDS.filter(r => r.rep === repObj.name && r.year === 90).reduce((s, r) => s + r.qty, 0);
+
+      const detHeading = document.getElementById(`drill-detail-heading`);
+      const detSub = document.getElementById(`drill-detail-sub`);
+      if (detHeading) detHeading.textContent = `第三層：${repObj.name}（${repObj.title}）負責客戶明細`;
+      if (detSub) detSub.textContent = `部門：${repObj.dept} ${DEPT_NAMES[repObj.dept]} ｜ 篩選區間成交 ${repTx.length} 筆，共 ${fmtNum(repSum)} 件`;
+
+      const profileEl = document.getElementById(`drill-rep-profile`);
+      if (profileEl) {
+        profileEl.innerHTML = `
+          <div class="rep-stat-item"><span class="rep-stat-lbl">駐點 / 電話</span><span class="rep-stat-val">${repObj.city} · ${repObj.tel || `—`}</span></div>
+          <div class="rep-stat-item"><span class="rep-stat-lbl">目前月薪 / 年假</span><span class="rep-stat-val">NT$ ${fmtNum(repObj.salary)} / ${repObj.leave}天</span></div>
+          <div class="rep-stat-item"><span class="rep-stat-lbl">88 / 89 / 90 銷量</span><span class="rep-stat-val">${fmtNum(rep88)} / ${fmtNum(rep89)} / ${fmtNum(rep90)}</span></div>
+        `;
+      }
+
+      const clientMap = {};
+      repTx.forEach(r => {
+        if (!clientMap[r.custId]) {
+          clientMap[r.custId] = { custId: r.custId, name: r.custName, ind: r.ind, city: r.city, prods: new Set(), count: 0, qty: 0 };
+        }
+        clientMap[r.custId].prods.add(r.prod);
+        clientMap[r.custId].count += 1;
+        clientMap[r.custId].qty += r.qty;
+      });
+      const clientRows = Object.values(clientMap).sort((a, b) => b.qty - a.qty);
+
+      const clientTbody = document.getElementById(`drill-client-tbody`);
+      if (clientTbody) {
+        if (clientRows.length === 0) {
+          clientTbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--on-surface-variant);padding:var(--space-lg);">${repObj.title === `業務助理` ? `${repObj.name} 為業務助理編制，無直接個人接單明細。` : `目前篩選條件下無此業務員成交紀錄。`}</td></tr>`;
+        } else {
+          clientTbody.innerHTML = clientRows.map(c => `<tr>
+            <td><strong>${c.custId}</strong> ${c.name}</td>
+            <td style="font-size:0.78rem;color:var(--on-surface-variant);">${c.ind} · ${c.city}</td>
+            <td>${Array.from(c.prods).map(p => `<span class="code-badge">${p}</span>`).join(` `)}</td>
+            <td class="num">${c.count}</td>
+            <td class="num"><strong>${fmtNum(c.qty)}</strong></td>
+          </tr>`).join(``);
+        }
+      }
+    }
+
+    function getLedgerData(filtered) {
+      const q = state.ledgerSearch.trim().toLowerCase();
+      let list = filtered;
+      if (q) {
+        list = filtered.filter(r =>
+          r.custId.toLowerCase().includes(q) ||
+          r.custName.toLowerCase().includes(q) ||
+          r.rep.toLowerCase().includes(q) ||
+          r.prod.toLowerCase().includes(q) ||
+          r.city.toLowerCase().includes(q) ||
+          r.ind.toLowerCase().includes(q)
+        );
+      }
+
+      if (state.ledgerMode === `tx`) {
+        const sorted = [...list].sort((a, b) => {
+          let va, vb;
+          if (state.sortKey === `ym`) { va = a.year * 100 + a.month; vb = b.year * 100 + b.month; }
+          else if (state.sortKey === `qty`) { va = a.qty; vb = b.qty; }
+          else { va = String(a[state.sortKey] || ``); vb = String(b[state.sortKey] || ``); }
+          if (va < vb) return state.sortDir === `asc` ? -1 : 1;
+          if (va > vb) return state.sortDir === `asc` ? 1 : -1;
+          return 0;
+        });
+        return sorted;
+      } else {
+        const map = {};
+        list.forEach(r => {
+          if (!map[r.custId]) {
+            const c = CUST_MAP[r.custId] || {};
+            map[r.custId] = {
+              custId: r.custId,
+              custName: r.custName,
+              ind: r.ind,
+              city: r.city,
+              contact: c.contact || `—`,
+              reps: new Set(),
+              txCount: 0,
+              qty: 0
+            };
+          }
+          map[r.custId].reps.add(r.rep);
+          map[r.custId].txCount += 1;
+          map[r.custId].qty += r.qty;
+        });
+        return Object.values(map).sort((a, b) => {
+          if (state.sortKey === `custId` || state.sortKey === `custName` || state.sortKey === `ind` || state.sortKey === `city`) {
+            return state.sortDir === `asc` ? a[state.sortKey].localeCompare(b[state.sortKey]) : b[state.sortKey].localeCompare(a[state.sortKey]);
+          }
+          return state.sortDir === `asc` ? a.qty - b.qty : b.qty - a.qty;
+        });
+      }
+    }
+
+    function renderLedgerTable(filtered) {
+      const data = getLedgerData(filtered);
+      const thead = document.getElementById(`ledger-thead`);
+      const tbody = document.getElementById(`ledger-tbody`);
+      const infoEl = document.getElementById(`ledger-count-info`);
+      const pageEl = document.getElementById(`ledger-page-info`);
+      const prevBtn = document.getElementById(`btn-prev-page`);
+      const nextBtn = document.getElementById(`btn-next-page`);
+
+      if (!thead || !tbody) return;
+
+      const arrow = key => state.sortKey === key ? (state.sortDir === `asc` ? `▲` : `▼`) : `⇅`;
+
+      if (state.ledgerMode === `tx`) {
+        thead.innerHTML = `<tr>
+          <th><button type="button" class="sort-btn" onclick="sortLedger('ym')">交易年月 ${arrow('ym')}</button></th>
+          <th><button type="button" class="sort-btn" onclick="sortLedger('custId')">客戶代號 ${arrow('custId')}</button></th>
+          <th><button type="button" class="sort-btn" onclick="sortLedger('custName')">客戶寶號 ${arrow('custName')}</button></th>
+          <th><button type="button" class="sort-btn" onclick="sortLedger('ind')">行業別 ${arrow('ind')}</button></th>
+          <th><button type="button" class="sort-btn" onclick="sortLedger('city')">縣市 ${arrow('city')}</button></th>
+          <th><button type="button" class="sort-btn" onclick="sortLedger('dept')">部門 ${arrow('dept')}</button></th>
+          <th><button type="button" class="sort-btn" onclick="sortLedger('rep')">業務姓名 ${arrow('rep')}</button></th>
+          <th><button type="button" class="sort-btn" onclick="sortLedger('prod')">產品代號 ${arrow('prod')}</button></th>
+          <th class="num"><button type="button" class="sort-btn num-sort" onclick="sortLedger('qty')">數量 ${arrow('qty')}</button></th>
+        </tr>`;
+      } else {
+        thead.innerHTML = `<tr>
+          <th><button type="button" class="sort-btn" onclick="sortLedger('custId')">客戶代號 ${arrow('custId')}</button></th>
+          <th><button type="button" class="sort-btn" onclick="sortLedger('custName')">客戶寶號 ${arrow('custName')}</button></th>
+          <th><button type="button" class="sort-btn" onclick="sortLedger('ind')">行業別 ${arrow('ind')}</button></th>
+          <th><button type="button" class="sort-btn" onclick="sortLedger('city')">縣市 ${arrow('city')}</button></th>
+          <th>主檔聯絡人</th>
+          <th>服務業務員</th>
+          <th class="num">交易次數</th>
+          <th class="num"><button type="button" class="sort-btn num-sort" onclick="sortLedger('qty')">合計數量 ${arrow('qty')}</button></th>
+        </tr>`;
+      }
+
+      const totalPages = state.showAllRows ? 1 : Math.max(1, Math.ceil(data.length / state.pageSize));
+      if (state.page > totalPages) state.page = totalPages;
+      const start = state.showAllRows ? 0 : (state.page - 1) * state.pageSize;
+      const slice = state.showAllRows ? data : data.slice(start, start + state.pageSize);
+
+      if (slice.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:var(--space-lg);color:var(--on-surface-variant);">查無符合篩選與搜尋條件之紀錄，請嘗試放寬篩選或清除關鍵字。</td></tr>`;
+      } else if (state.ledgerMode === `tx`) {
+        tbody.innerHTML = slice.map(r => `<tr>
+          <td style="font-family:var(--font-label);white-space:nowrap;">${r.year}年 ${String(r.month).padStart(2, `0`)}月</td>
+          <td><span class="code-badge">${r.custId}</span></td>
+          <td><strong>${r.custName}</strong></td>
+          <td>${r.ind}</td>
+          <td>${r.city}</td>
+          <td><span class="dept-badge">${r.dept}</span></td>
+          <td>${r.rep}</td>
+          <td><span class="code-badge">${r.prod}</span></td>
+          <td class="num"><strong>${fmtNum(r.qty)}</strong></td>
+        </tr>`).join(``);
+      } else {
+        tbody.innerHTML = slice.map(c => `<tr>
+          <td><span class="code-badge">${c.custId}</span></td>
+          <td><strong>${c.custName}</strong></td>
+          <td>${c.ind}</td>
+          <td>${c.city}</td>
+          <td>${c.contact}</td>
+          <td style="font-size:0.8rem;">${Array.from(c.reps).join(`、`)}</td>
+          <td class="num">${c.txCount}</td>
+          <td class="num"><strong>${fmtNum(c.qty)}</strong></td>
+        </tr>`).join(``);
+      }
+
+      const totalQty = data.reduce((s, r) => s + r.qty, 0);
+      if (infoEl) infoEl.textContent = `共 ${data.length} 筆結果（合計 ${fmtNum(totalQty)} 件）`;
+      if (pageEl) pageEl.textContent = `${state.page} / ${totalPages}`;
+      if (prevBtn) prevBtn.disabled = state.showAllRows || state.page <= 1;
+      if (nextBtn) nextBtn.disabled = state.showAllRows || state.page >= totalPages;
+    }
+
+    // =========================================================================
+    // 5. INTERACTIVE HANDLERS (hoisted function declarations)
+    // =========================================================================
+    function refreshDashboard() {
+      const filtered = getFilteredRecords();
+      const noYearFiltered = getFilteredRecords(`year`);
+
+      renderActiveFilterPills();
+      renderKPIs(filtered, noYearFiltered);
+      renderDeptSection(filtered, noYearFiltered);
+      renderMonthlyChart();
+      renderProductSection();
+      renderIndustryAndRegion(filtered, noYearFiltered);
+      renderRepParetoAndDrilldown(filtered);
+      renderLedgerTable(filtered);
+    }
+
+    function onFilterChange() {
+      const y = document.getElementById(`filter-year`);
+      const d = document.getElementById(`filter-dept`);
+      const c = document.getElementById(`filter-cat`);
+      const ind = document.getElementById(`filter-industry`);
+      const ct = document.getElementById(`filter-city`);
+      if (y) state.year = y.value;
+      if (d) state.dept = d.value;
+      if (c) state.cat = c.value;
+      if (ind) state.industry = ind.value;
+      if (ct) state.city = ct.value;
+      state.page = 1;
+      if (state.dept !== `ALL` && state.drillDept !== state.dept) {
+        selectDrillDept(state.dept, true);
+      }
+      refreshDashboard();
+    }
+
+    function syncFilterSelects() {
+      const y = document.getElementById(`filter-year`);
+      const d = document.getElementById(`filter-dept`);
+      const c = document.getElementById(`filter-cat`);
+      const ind = document.getElementById(`filter-industry`);
+      const ct = document.getElementById(`filter-city`);
+      if (y) y.value = state.year;
+      if (d) d.value = state.dept;
+      if (c) c.value = state.cat;
+      if (ind) ind.value = state.industry;
+      if (ct) ct.value = state.city;
+    }
+
+    function clearSingleFilter(key) {
+      state[key] = `ALL`;
+      state.page = 1;
+      syncFilterSelects();
+      refreshDashboard();
+    }
+
+    function resetAllFilters() {
+      state.year = `ALL`;
+      state.dept = `ALL`;
+      state.cat = `ALL`;
+      state.industry = `ALL`;
+      state.city = `ALL`;
+      state.ledgerSearch = ``;
+      state.page = 1;
+      const searchEl = document.getElementById(`ledger-search`);
+      if (searchEl) searchEl.value = ``;
+      syncFilterSelects();
+      refreshDashboard();
+    }
+
+    function toggleDeptFilter(dept) {
+      state.dept = state.dept === dept ? `ALL` : dept;
+      state.page = 1;
+      if (state.dept !== `ALL`) selectDrillDept(state.dept, true);
+      syncFilterSelects();
+      refreshDashboard();
+    }
+
+    function toggleCatFilter(cat) {
+      state.cat = state.cat === cat ? `ALL` : cat;
+      state.page = 1;
+      syncFilterSelects();
+      refreshDashboard();
+    }
+
+    function toggleIndustryFilter(ind) {
+      state.industry = state.industry === ind ? `ALL` : ind;
+      state.page = 1;
+      syncFilterSelects();
+      refreshDashboard();
+    }
+
+    function toggleCityFilter(city) {
+      state.city = state.city === city ? `ALL` : city;
+      state.page = 1;
+      syncFilterSelects();
+      refreshDashboard();
+    }
+
+    function setMonthlyMode(mode) {
+      state.monthlyMode = mode;
+      const b1 = document.getElementById(`btn-mode-8889`);
+      const b2 = document.getElementById(`btn-mode-3yr`);
+      if (b1) b1.classList.toggle(`is-active`, mode === `8889`);
+      if (b2) b2.classList.toggle(`is-active`, mode === `3yr`);
+      renderMonthlyChart();
+    }
+
+    function setProdView(view) {
+      state.prodView = view;
+      const b1 = document.getElementById(`btn-prod-cat`);
+      const b2 = document.getElementById(`btn-prod-sku`);
+      if (b1) b1.classList.toggle(`is-active`, view === `cat`);
+      if (b2) b2.classList.toggle(`is-active`, view === `sku`);
+      renderProductSection();
+    }
+
+    function selectDrillDept(dept, skipRefresh) {
+      state.drillDept = dept;
+      const firstRep = EMPOLEE_RAW.find(e => e.dept === dept && e.title !== `業務助理`) || EMPOLEE_RAW.find(e => e.dept === dept);
+      if (firstRep) state.drillRep = firstRep.name;
+      if (!skipRefresh) renderRepParetoAndDrilldown(getFilteredRecords());
+    }
+
+    function selectDrillRep(repName) {
+      state.drillRep = repName;
+      renderRepParetoAndDrilldown(getFilteredRecords());
+    }
+
+    function selectDrillDeptAndRep(dept, repName) {
+      state.drillDept = dept;
+      state.drillRep = repName;
+      renderRepParetoAndDrilldown(getFilteredRecords());
+      const sec = document.getElementById(`sec-drilldown`);
+      if (sec) sec.scrollIntoView({ behavior: `smooth`, block: `start` });
+    }
+
+    function onLedgerSearch() {
+      const el = document.getElementById(`ledger-search`);
+      if (el) state.ledgerSearch = el.value;
+      state.page = 1;
+      renderLedgerTable(getFilteredRecords());
+    }
+
+    function setLedgerMode(mode) {
+      state.ledgerMode = mode;
+      state.page = 1;
+      state.sortKey = mode === `tx` ? `ym` : `qty`;
+      state.sortDir = mode === `tx` ? `asc` : `desc`;
+      const b1 = document.getElementById(`btn-view-tx`);
+      const b2 = document.getElementById(`btn-view-cust`);
+      if (b1) b1.classList.toggle(`is-active`, mode === `tx`);
+      if (b2) b2.classList.toggle(`is-active`, mode === `cust`);
+      renderLedgerTable(getFilteredRecords());
+    }
+
+    function sortLedger(key) {
+      if (state.sortKey === key) {
+        state.sortDir = state.sortDir === `asc` ? `desc` : `asc`;
+      } else {
+        state.sortKey = key;
+        state.sortDir = key === `qty` ? `desc` : `asc`;
+      }
+      renderLedgerTable(getFilteredRecords());
+    }
+
+    function changeLedgerPage(delta) {
+      state.page = Math.max(1, state.page + delta);
+      renderLedgerTable(getFilteredRecords());
+    }
+
+    function toggleShowAllRows() {
+      state.showAllRows = !state.showAllRows;
+      const btn = document.getElementById(`btn-toggle-all`);
+      if (btn) {
+        btn.classList.toggle(`is-active`, state.showAllRows);
+        btn.textContent = state.showAllRows ? `恢復分頁` : `顯示全部`;
+      }
+      renderLedgerTable(getFilteredRecords());
+    }
+
+    function exportFilteredCSV() {
+      const data = getLedgerData(getFilteredRecords());
+      const bom = `\uFEFF`;
+      let csv = ``;
+      if (state.ledgerMode === `tx`) {
+        csv = `交易年,交易月,客戶代號,客戶寶號,行業別,縣市,部門,業務姓名,產品代號,數量\n` +
+          data.map(r => `${r.year},${r.month},${r.custId},"${r.custName}",${r.ind},${r.city},${r.dept},${r.rep},${r.prod},${r.qty}`).join(`\n`);
+      } else {
+        csv = `客戶代號,客戶寶號,行業別,縣市,聯絡人,服務業務員,交易次數,合計數量\n` +
+          data.map(c => `${c.custId},"${c.custName}",${c.ind},${c.city},${c.contact},"${Array.from(c.reps).join(`、`)}",${c.txCount},${c.qty}`).join(`\n`);
+      }
+      const blob = new Blob([bom + csv], { type: `text/csv;charset=utf-8;` });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement(`a`);
+      a.href = url;
+      a.download = `enterprise_bi_${state.ledgerMode}_88_90.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function jumpToSection(id, btn) {
+      document.querySelectorAll(`.nav-btn`).forEach(b => b.classList.remove(`is-active`));
+      if (btn) btn.classList.add(`is-active`);
+      const target = document.getElementById(id);
+      if (target) target.scrollIntoView({ behavior: `smooth`, block: `start` });
+    }
+
+    // =========================================================================
+    // 6. INITIALIZATION
+    // =========================================================================
+    function initHeaderSummary() {
+      const totalQty = SALES_RECORDS.reduce((s, r) => s + r.qty, 0);
+      const activeCusts = new Set(SALES_RECORDS.map(r => r.custId)).size;
+      const salesStaff = EMPOLEE_RAW.filter(e => SALES_DEPTS.includes(e.dept)).length;
+
+      const hdrQty = document.getElementById(`hdr-total-qty`);
+      const hdrCust = document.getElementById(`hdr-cust-count`);
+      const hdrEmp = document.getElementById(`hdr-emp-count`);
+      const footerSrc = document.getElementById(`footer-source-summary`);
+
+      if (hdrQty) hdrQty.textContent = `${fmtNum(totalQty)} 件`;
+      if (hdrCust) hdrCust.textContent = `${DEPART_RAW.length} / ${activeCusts} 家`;
+      if (hdrEmp) hdrEmp.textContent = `${EMPOLEE_RAW.length} / ${salesStaff} 人`;
+      if (footerSrc) {
+        footerSrc.innerHTML = `資料來源：企業內部資料庫彙整 — <code>depart</code>（${DEPART_RAW.length} 筆客戶主檔）、<code>empolee</code>（${EMPOLEE_RAW.length} 筆員工編制名冊）、<code>sales</code>（88–90 年度 ${SALES_RECORDS.length} 筆銷售明細與月度比較表）。`;
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, () => {
+      initHeaderSummary();
+      initSlicerOptions();
+      renderOrgSummaryChips();
+      refreshDashboard();
+      if (typeof lucide !== `undefined` && lucide.createIcons) {
+        lucide.createIcons();
+      }
+    });
+  </script>
+</body>
+</html>
