@@ -41,7 +41,10 @@
     }
     .cal-cell {
       transition: all 0.18s ease;
-      min-height: 118px;
+      min-height: 84px;
+    }
+    @media (min-width: 640px) {
+      .cal-cell { min-height: 118px; }
     }
     .cal-cell:hover {
       border-color: #E5B98A;
@@ -594,7 +597,7 @@
     function renderCalendar() {
       const grid = document.getElementById('calendarGrid');
       // 2026-12-01 is Tuesday (getDay() = 2). Monday-first grid -> 1 leading empty cell.
-      let html = `<div class="rounded-2xl bg-[#FFF8EC]/40 border border-dashed border-[#EFE2CE]/70 min-h-[118px] hidden sm:flex items-center justify-center text-[11px] text-[#C5B4A2]">11/30</div>`;
+      let html = `<div class="rounded-2xl bg-[#FFF8EC]/40 border border-dashed border-[#EFE2CE]/70 min-h-[84px] sm:min-h-[118px] flex items-center justify-center text-[10px] sm:text-[11px] text-[#C5B4A2]">11/30</div>`;
 
       for (let day = 1; day <= 31; day++) {
         const dd = String(day).padStart(2, '0');
@@ -652,7 +655,7 @@
 
       // Trailing empty cells to complete 5 weeks (35 cells: 1 + 31 = 32 -> 3 trailing)
       for (let i = 1; i <= 3; i++) {
-        html += `<div class="rounded-2xl bg-[#FFF8EC]/40 border border-dashed border-[#EFE2CE]/70 min-h-[118px] hidden sm:flex items-center justify-center text-[11px] text-[#C5B4A2]">01/0${i}</div>`;
+        html += `<div class="rounded-2xl bg-[#FFF8EC]/40 border border-dashed border-[#EFE2CE]/70 min-h-[84px] sm:min-h-[118px] flex items-center justify-center text-[10px] sm:text-[11px] text-[#C5B4A2]">01/0${i}</div>`;
       }
 
       grid.innerHTML = html;
