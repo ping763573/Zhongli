@@ -41,7 +41,8 @@
     }
     .cal-cell {
       transition: all 0.18s ease;
-      min-height: 84px;
+      min-height: 54px;
+      min-width: 0;
     }
     @media (min-width: 640px) {
       .cal-cell { min-height: 118px; }
@@ -209,7 +210,16 @@
             <div>週一</div><div>週二</div><div>週三</div><div>週四</div><div>週五</div>
             <div class="text-rose-500">週六</div><div class="text-rose-500">週日</div>
           </div>
-          <div id="calendarGrid" class="grid grid-cols-7 gap-1.5 sm:gap-2"></div>
+          <div id="calendarGrid" class="grid grid-cols-7 gap-1 sm:gap-2"></div>
+
+          <!-- Mobile-only full-width readable daily agenda list -->
+          <div class="sm:hidden mt-4 pt-4 border-t border-[#EFE2CE]">
+            <div class="flex items-center justify-between mb-2.5">
+              <h3 class="text-sm font-bold text-[#4A3B32]">📋 本月每日行程明細</h3>
+              <span class="text-[11px] text-[#8C7A6B]">點擊上方日期可快速定位</span>
+            </div>
+            <div id="mobileMonthAgenda" class="space-y-2.5 max-h-[520px] overflow-y-auto custom-scroll pr-1"></div>
+          </div>
         </section>
 
         <!-- VIEW 2: Weekly Weather-Integrated Schedule -->
@@ -596,12 +606,15 @@
 
     function renderCalendar() {
       const grid = document.getElementById('calendarGrid');
-      // 2026-12-01 is Tuesday (getDay() = 2). Monday-first grid -> 1 leading empty cell.
-      let html = `<div class="rounded-2xl bg-[#FFF8EC]/40 border border-dashed border-[#EFE2CE]/70 min-h-[84px] sm:min-h-[118px] flex items-center justify-center text-[10px] sm:text-[11px] text-[#C5B4A2]">11/30</div>`;
+      const mobileAgenda = document.getElementById('mobileMonthAgenda');
+      // 2026-12-01 is Tuesday. Monday-first grid -> 1 leading empty cell.
+      let html = `<div class="rounded-xl sm:rounded-2xl bg-[#FFF8EC]/40 border border-dashed border-[#EFE2CE]/70 min-h-[54px] sm:min-h-[118px] flex items-center justify-center text-[10px] sm:text-[11px] text-[#C5B4A2]">11/30</div>`;
+      let mobileHtml = '';
 
       for (let day = 1; day <= 31; day++) {
         const dd = String(day).padStart(2, '0');
         const dateStr = `2026-12-${dd}`;
+        const weekday = getWeekdayZh(dateStr);
         const busy = getBusyLevel(dateStr);
         const weather = WEATHER_BY_DATE[dateStr];
         const allEvents = getDayEvents(dateStr, false);
@@ -616,49 +629,104 @@
 
         html += `
           <div data-select-date="${dateStr}"
-               class="cal-cell cursor-pointer rounded-2xl p-2 sm:p-2.5 border bg-white/90 border-[#EFE2CE] flex flex-col justify-between ${
+               class="cal-cell cursor-pointer rounded-xl sm:rounded-2xl p-1 sm:p-2.5 border bg-white/90 border-[#EFE2CE] flex flex-col justify-between overflow-hidden ${
                  isSelected ? 'cal-cell-selected' : ''
                } ${dimmed ? 'opacity-35' : ''}">
-            <div>
-              <div class="flex items-center justify-between gap-1 mb-1">
-                <div class="flex items-center gap-1">
-                  <span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold ${
+            <div class="min-w-0">
+              <div class="flex items-center justify-between gap-0.5 mb-0.5 sm:mb-1">
+                <div class="flex items-center gap-0.5 sm:gap-1 min-w-0">
+                  <span class="inline-flex items-center justify-center w-5 h-5 sm:w-6 sm:h-6 rounded-full text-[11px] sm:text-xs font-bold shrink-0 ${
                     isToday ? 'bg-[#E08E55] text-white' : 'text-[#4A3B32]'
                   }">${day}</span>
-                  ${weather ? `<span title="桃園 ${weather.desc} ${weather.dayTemp}" class="text-xs leading-none">${weather.icon}</span>` : ''}
+                  ${weather ? `<span title="桃園 ${weather.desc} ${weather.dayTemp}" class="text-[11px] sm:text-xs leading-none shrink-0">${weather.icon}</span>` : ''}
                 </div>
-                <span class="w-2 h-2 rounded-full ${busy.dotClass}" title="${busy.label}"></span>
+                <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full shrink-0 ${busy.dotClass}" title="${busy.label}"></span>
               </div>
 
-              ${weather ? `
-                <div class="text-[10px] text-[#8C7A6B] bg-[#FFF8EC] rounded-md px-1.5 py-0.5 mb-1 truncate">
-                  ${weather.dayTemp}
-                </div>
-              ` : ''}
+              <!-- Mobile compact dots (no squished text) -->
+              <div class="flex sm:hidden items-center justify-center flex-wrap gap-0.5 mt-1 min-h-[14px]">
+                ${showList.length > 0
+                  ? showList.slice(0, 4).map(ev => `<span class="w-1.5 h-1.5 rounded-full ${CATEGORY_STYLE[ev.category].dot}"></span>`).join('')
+                  : (allEvents.length === 0 ? `<span class="text-[9px] text-teal-600 leading-none">🌿</span>` : '')
+                }
+                ${showList.length > 4 ? `<span class="text-[8px] text-[#8C7A6B] leading-none">+</span>` : ''}
+              </div>
 
-              <div class="space-y-1">
-                ${showList.slice(0, 3).map(ev => {
-                  const st = CATEGORY_STYLE[ev.category];
-                  return `
-                    <div class="px-1.5 py-0.5 rounded-md text-[10px] font-medium truncate border ${st.bg} ${st.text} ${st.border}" title="${ev.start} ${ev.title}">
-                      ${ev.isAllDay ? st.icon : ev.start} ${ev.title}
-                    </div>
-                  `;
-                }).join('')}
-                ${showList.length > 3 ? `<div class="text-[10px] text-[#8C7A6B] font-medium pl-1">+ 還有 ${showList.length - 3} 項</div>` : ''}
-                ${allEvents.length === 0 ? `<div class="text-[10px] text-teal-700/80 bg-teal-50/70 border border-dashed border-teal-200 rounded-md px-1.5 py-0.5 text-center mt-1">🌿 空檔日</div>` : ''}
+              <!-- Desktop/Tablet full text pills -->
+              <div class="hidden sm:block">
+                ${weather ? `
+                  <div class="text-[10px] text-[#8C7A6B] bg-[#FFF8EC] rounded-md px-1.5 py-0.5 mb-1 truncate">
+                    ${weather.dayTemp}
+                  </div>
+                ` : ''}
+
+                <div class="space-y-1">
+                  ${showList.slice(0, 3).map(ev => {
+                    const st = CATEGORY_STYLE[ev.category];
+                    return `
+                      <div class="px-1.5 py-0.5 rounded-md text-[10px] font-medium truncate border ${st.bg} ${st.text} ${st.border}" title="${ev.start} ${ev.title}">
+                        ${ev.isAllDay ? st.icon : ev.start} ${ev.title}
+                      </div>
+                    `;
+                  }).join('')}
+                  ${showList.length > 3 ? `<div class="text-[10px] text-[#8C7A6B] font-medium pl-1">+ 還有 ${showList.length - 3} 項</div>` : ''}
+                  ${allEvents.length === 0 ? `<div class="text-[10px] text-teal-700/80 bg-teal-50/70 border border-dashed border-teal-200 rounded-md px-1.5 py-0.5 text-center mt-1">🌿 空檔日</div>` : ''}
+                </div>
               </div>
             </div>
           </div>
         `;
+
+        if (!dimmed) {
+          mobileHtml += `
+            <div id="m-day-${dateStr}" data-select-date="${dateStr}"
+                 class="rounded-2xl p-3 border transition cursor-pointer ${
+                   isSelected ? 'bg-[#FFF9EE] border-[#E08E55] ring-2 ring-amber-200/70' : 'bg-[#FFFDF9] border-[#EFE2CE]'
+                 }">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-sm font-bold text-[#4A3B32]">12/${dd}（週${weekday}）</span>
+                  ${isToday ? '<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-[#E08E55] text-white">今天</span>' : ''}
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${busy.badgeClass}">${busy.label}</span>
+              </div>
+              ${weather ? `
+                <div class="flex items-center justify-between text-[11px] bg-[#FFF6E5] px-2.5 py-1.5 rounded-xl border border-[#EFE2CE] mb-2">
+                  <span>${weather.icon} 桃園 ${weather.desc}</span>
+                  <span class="font-semibold text-[#C2410C]">白 ${weather.dayTemp} <span class="text-[#0369A1]">夜 ${weather.nightTemp}</span></span>
+                </div>
+              ` : ''}
+              ${showList.length > 0 ? `
+                <div class="space-y-1.5">
+                  ${showList.map(ev => {
+                    const st = CATEGORY_STYLE[ev.category];
+                    return `
+                      <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl border ${st.bg} ${st.border}">
+                        <div class="text-xs font-semibold ${st.text}">${st.icon} ${ev.title}</div>
+                        <div class="text-[11px] ${st.text} opacity-80 shrink-0">${ev.isAllDay ? '全天' : `${ev.start}–${ev.end}`}</div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              ` : `
+                <div class="text-xs text-teal-700 bg-teal-50/70 border border-dashed border-teal-200 rounded-xl px-2.5 py-1.5">
+                  🌿 全日空檔（無會議行程）
+                </div>
+              `}
+            </div>
+          `;
+        }
       }
 
-      // Trailing empty cells to complete 5 weeks (35 cells: 1 + 31 = 32 -> 3 trailing)
+      // Trailing empty cells to complete 5 weeks
       for (let i = 1; i <= 3; i++) {
-        html += `<div class="rounded-2xl bg-[#FFF8EC]/40 border border-dashed border-[#EFE2CE]/70 min-h-[84px] sm:min-h-[118px] flex items-center justify-center text-[10px] sm:text-[11px] text-[#C5B4A2]">01/0${i}</div>`;
+        html += `<div class="rounded-xl sm:rounded-2xl bg-[#FFF8EC]/40 border border-dashed border-[#EFE2CE]/70 min-h-[54px] sm:min-h-[118px] flex items-center justify-center text-[10px] sm:text-[11px] text-[#C5B4A2]">01/0${i}</div>`;
       }
 
       grid.innerHTML = html;
+      if (mobileAgenda) {
+        mobileAgenda.innerHTML = mobileHtml || '<div class="text-xs text-center text-[#8C7A6B] py-4">沒有符合條件的日期</div>';
+      }
     }
 
     function renderWeekView() {
@@ -997,10 +1065,16 @@
     document.body.addEventListener('click', e => {
       const dateEl = e.target.closest('[data-select-date]');
       if (dateEl) {
-        state.selectedDate = dateEl.dataset.selectDate;
+        const targetDate = dateEl.dataset.selectDate;
+        const fromGrid = !!dateEl.closest('#calendarGrid') || !!dateEl.closest('#weatherStrip');
+        state.selectedDate = targetDate;
         renderWeatherStrip();
         renderCalendar();
         renderDayDetail();
+        if (fromGrid && window.innerWidth < 640) {
+          const mCard = document.getElementById('m-day-' + targetDate);
+          if (mCard) mCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
         return;
       }
       const delBtn = e.target.closest('[data-delete-todo]');
