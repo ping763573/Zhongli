@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 年 12 月工作排程與待辦看板</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --cream-bg: #FFFBF2;
+      --cream-card: #FFFFFF;
+      --cream-soft: #FFF6E5;
+      --cream-border: #EFE2CE;
+      --cocoa-dark: #4A3B32;
+      --cocoa-mid: #7D6B5D;
+      --cocoa-light: #A89686;
+    }
+    body {
+      font-family: 'Noto Sans TC', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--cream-bg);
+      color: var(--cocoa-dark);
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(254, 240, 213, 0.7) 0%, transparent 32%),
+        radial-gradient(circle at 88% 15%, rgba(252, 231, 243, 0.55) 0%, transparent 28%),
+        radial-gradient(circle at 80% 85%, rgba(209, 250, 229, 0.45) 0%, transparent 30%);
+      background-attachment: fixed;
+    }
+    .cream-card {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1.5px solid var(--cream-border);
+      box-shadow: 0 6px 20px -6px rgba(139, 108, 76, 0.08);
+    }
+    .cream-pill {
+      transition: all 0.18s ease;
+    }
+    .cream-pill:hover {
+      transform: translateY(-1px);
+    }
+    .cal-cell {
+      transition: all 0.18s ease;
+      min-height: 118px;
+    }
+    .cal-cell:hover {
+      border-color: #E5B98A;
+      box-shadow: 0 6px 16px -4px rgba(217, 155, 82, 0.16);
+      transform: translateY(-1px);
+    }
+    .cal-cell-selected {
+      border-color: #E08E55 !important;
+      background-color: #FFF9EE !important;
+      box-shadow: 0 0 0 3px rgba(224, 142, 85, 0.18);
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #E2D1BA;
+      border-radius: 999px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3px); }
+    }
+    .float-icon {
+      animation: floatSlow 3.2s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-amber-200/60">
+  <div class="max-w-7xl mx-auto px-3 sm:px-6 py-5 sm:py-7 space-y-5">
+
+    <!-- Header -->
+    <header class="cream-card rounded-3xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div class="flex items-start sm:items-center gap-4">
+        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-100 to-orange-100 border border-amber-200 flex items-center justify-center text-3xl shadow-sm shrink-0 float-icon">
+          🧸
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-[#4A3B32]">
+              2026 年 12 月工作排程看板
+            </h1>
+            <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-amber-100 text-amber-800 border border-amber-200">
+              今日 12/02 (三)
+            </span>
+          </div>
+          <p class="text-sm text-[#7D6B5D] mt-1">
+            整合 Google 日曆（個人、家族、台灣假日）、待辦截止追蹤與中央氣象署桃園本週預報
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnViewMonth" type="button" class="cream-pill px-3.5 py-2 rounded-xl text-sm font-semibold bg-[#E08E55] text-white shadow-sm">
+          📅 月曆總覽
+        </button>
+        <button id="btnViewWeek" type="button" class="cream-pill px-3.5 py-2 rounded-xl text-sm font-semibold bg-[#FFF6E5] text-[#6B5647] border border-[#EFE2CE] hover:bg-amber-100/70">
+          🌤️ 本週與氣象
+        </button>
+        <button id="btnViewInsights" type="button" class="cream-pill px-3.5 py-2 rounded-xl text-sm font-semibold bg-[#FFF6E5] text-[#6B5647] border border-[#EFE2CE] hover:bg-amber-100/70">
+          ✨ 忙碌與空檔分析
+        </button>
+      </div>
+    </header>
+
+    <!-- Summary KPI Cards -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="cream-card rounded-2xl p-4 flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-2xl bg-amber-100/80 flex items-center justify-center text-xl shrink-0">📌</div>
+        <div class="min-w-0">
+          <div class="text-xs font-medium text-[#8C7A6B]">本月總排程</div>
+          <div class="text-xl font-bold text-[#4A3B32] mt-0.5" id="statTotalEvents">25 筆</div>
+          <div class="text-[11px] text-[#8C7A6B] truncate">另含 2 個台灣節慶假日</div>
+        </div>
+      </div>
+
+      <div class="cream-card rounded-2xl p-4 flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-2xl bg-rose-100/80 flex items-center justify-center text-xl shrink-0">🔥</div>
+        <div class="min-w-0">
+          <div class="text-xs font-medium text-[#8C7A6B]">本月最忙碌日</div>
+          <div class="text-xl font-bold text-rose-700 mt-0.5">12/09 (三)</div>
+          <div class="text-[11px] text-[#8C7A6B] truncate">八德社大活動 9.5 小時</div>
+        </div>
+      </div>
+
+      <div class="cream-card rounded-2xl p-4 flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-2xl bg-emerald-100/80 flex items-center justify-center text-xl shrink-0">🌿</div>
+        <div class="min-w-0">
+          <div class="text-xs font-medium text-[#8C7A6B]">全日空檔日</div>
+          <div class="text-xl font-bold text-emerald-700 mt-0.5" id="statFreeDays">15 天</div>
+          <div class="text-[11px] text-[#8C7A6B] truncate">可靈活安排專注或休息</div>
+        </div>
+      </div>
+
+      <div class="cream-card rounded-2xl p-4 flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-2xl bg-violet-100/80 flex items-center justify-center text-xl shrink-0">⏰</div>
+        <div class="min-w-0">
+          <div class="text-xs font-medium text-[#8C7A6B]">待辦截止追蹤</div>
+          <div class="text-xl font-bold text-violet-700 mt-0.5" id="statPendingTodos">0 筆</div>
+          <div class="text-[11px] text-[#8C7A6B] truncate" id="statTodoSub">Google Tasks 目前為空</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Taoyuan Weekly Weather Strip (CWA) -->
+    <section class="cream-card rounded-3xl p-4 sm:p-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">🌤️</span>
+          <h2 class="text-base font-bold text-[#4A3B32]">桃園市本週氣候預報（12/02 – 12/08）</h2>
+          <a href="https://www.cwa.gov.tw/V8/C/W/County/County.html?CID=68" target="_blank" rel="noopener noreferrer"
+             class="text-xs px-2 py-0.5 rounded-full bg-[#FFF6E5] text-[#9A6B42] border border-[#EFE2CE] hover:bg-amber-100">
+            交通部中央氣象署 ↗
+          </a>
+        </div>
+        <p class="text-xs text-[#8C7A6B]">已同步填入月曆與當週每日排程中・白天舒適溫暖、早晚微涼</p>
+      </div>
+      <div id="weatherStrip" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5"></div>
+    </section>
+
+    <!-- Main Workspace Area -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+      <!-- Left / Center Primary View (8 cols on xl) -->
+      <main class="xl:col-span-8 space-y-4">
+
+        <!-- Filter & Search Bar -->
+        <div class="cream-card rounded-2xl p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-1.5" id="filterPills">
+            <button type="button" data-filter="all" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#4A3B32] text-white">全部</button>
+            <button type="button" data-filter="work" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100">💼 工作會議</button>
+            <button type="button" data-filter="course" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100">📚 社大課程</button>
+            <button type="button" data-filter="life" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-pink-50 text-pink-800 border border-pink-200 hover:bg-pink-100">🏡 家庭生活</button>
+            <button type="button" data-filter="routine" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-violet-50 text-violet-800 border border-violet-200 hover:bg-violet-100">🔄 週期排程</button>
+            <button type="button" data-filter="free" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100">🌿 只看空檔日</button>
+          </div>
+          <div class="relative w-full md:w-56 shrink-0">
+            <input id="searchInput" type="text" placeholder="搜尋會議、課程或日期..."
+                   class="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl bg-[#FFFBF2] border border-[#E6D6C0] text-[#4A3B32] placeholder-[#A89686] focus:outline-none focus:border-[#E08E55]" />
+            <span class="absolute left-2.5 top-1.5 text-sm text-[#A89686]">🔍</span>
+          </div>
+        </div>
+
+        <!-- VIEW 1: Monthly Calendar -->
+        <section id="viewMonth" class="cream-card rounded-3xl p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h2 class="text-base font-bold text-[#4A3B32] flex items-center gap-2">
+              <span>🗓️ 2026 年 12 月互動月曆</span>
+              <span class="text-xs font-normal text-[#8C7A6B]">（點擊任一天查看詳細會議與空檔時間）</span>
+            </h2>
+            <div class="flex items-center gap-3 text-[11px] text-[#7D6B5D]">
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> 輕鬆</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> 適中</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span> 忙碌 (≥4h)</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-7 gap-1.5 sm:gap-2 text-center text-xs font-semibold text-[#8C7A6B] pb-2">
+            <div>週一</div><div>週二</div><div>週三</div><div>週四</div><div>週五</div>
+            <div class="text-rose-500">週六</div><div class="text-rose-500">週日</div>
+          </div>
+          <div id="calendarGrid" class="grid grid-cols-7 gap-1.5 sm:gap-2"></div>
+        </section>
+
+        <!-- VIEW 2: Weekly Weather-Integrated Schedule -->
+        <section id="viewWeek" class="hidden space-y-3"></section>
+
+        <!-- VIEW 3: Busyness & Free-Slot Insights -->
+        <section id="viewInsights" class="hidden space-y-4"></section>
+
+      </main>
+
+      <!-- Right Sidebar: Daily Detail + Todo Deadline Tracker (4 cols on xl) -->
+      <aside class="xl:col-span-4 space-y-5">
+
+        <!-- Selected Day Detail Panel -->
+        <section class="cream-card rounded-3xl p-5">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div>
+              <div class="text-xs font-semibold text-[#9A6B42]" id="detailDateSub">2026 年 12 月</div>
+              <h3 class="text-lg font-bold text-[#4A3B32]" id="detailDateTitle">12/02（週三）今日排程</h3>
+            </div>
+            <span id="detailBusyBadge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">適中</span>
+          </div>
+
+          <div id="detailWeatherBox" class="mb-4"></div>
+
+          <div class="space-y-2.5">
+            <div class="text-xs font-bold text-[#7D6B5D] uppercase tracking-wider">當日會議與行程</div>
+            <div id="detailEventsList" class="space-y-2 max-h-64 overflow-y-auto custom-scroll pr-1"></div>
+          </div>
+
+          <div class="mt-4 pt-4 border-t border-[#EFE2CE]">
+            <div class="text-xs font-bold text-[#7D6B5D] mb-2">🕊️ 尚未安排的空檔時間（08:30 – 21:30）</div>
+            <div id="detailFreeSlots" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </section>
+
+        <!-- Todo & Deadline Tracker -->
+        <section class="cream-card rounded-3xl p-5">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <h3 class="text-base font-bold text-[#4A3B32] flex items-center gap-1.5">
+              <span>📝</span>
+              <span>本月待辦與截止提醒</span>
+            </h3>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-violet-100 text-violet-700 font-medium">
+              已同步 Google Tasks
+            </span>
+          </div>
+          <p class="text-xs text-[#8C7A6B] mb-3 leading-relaxed">
+            Google Tasks 目前無預設截止任務；下方可自由新增或勾選本月待辦，系統會自動計算距離截止日的天數並暫存於瀏覽器。
+          </p>
+
+          <!-- Add Todo Form -->
+          <form id="todoForm" class="space-y-2 mb-4 p-3 rounded-2xl bg-[#FFFBF2] border border-[#EFE2CE]">
+            <input id="todoTitleInput" type="text" placeholder="輸入新待辦事項（例如：準備社大簡報）" required
+                   class="w-full px-3 py-1.5 text-xs rounded-xl bg-white border border-[#E6D6C0] text-[#4A3B32] focus:outline-none focus:border-[#E08E55]" />
+            <div class="flex items-center gap-2">
+              <input id="todoDateInput" type="date" value="2026-12-05" min="2026-12-01" max="2026-12-31"
+                     class="flex-1 px-2.5 py-1.5 text-xs rounded-xl bg-white border border-[#E6D6C0] text-[#4A3B32] focus:outline-none focus:border-[#E08E55]" />
+              <select id="todoPriorityInput"
+                      class="px-2.5 py-1.5 text-xs rounded-xl bg-white border border-[#E6D6C0] text-[#4A3B32] focus:outline-none focus:border-[#E08E55]">
+                <option value="high">🔥 高優先</option>
+                <option value="mid" selected>✨ 一般</option>
+                <option value="low">🌿 低</option>
+              </select>
+              <button type="submit"
+                      class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#E08E55] text-white hover:bg-[#D17D44] transition shrink-0">
+                ＋ 新增
+              </button>
+            </div>
+          </form>
+
+          <div id="todoList" class="space-y-2 max-h-72 overflow-y-auto custom-scroll pr-1"></div>
+        </section>
+
+      </aside>
+    </div>
+
+    <!-- Footer -->
+    <footer class="text-center text-xs text-[#A89686] pb-4">
+      資料基準時間：2026/12/02 19:19 (台北時間) ｜ 氣象資料來源：
+      <a href="https://www.cwa.gov.tw/V8/C/W/County/County.html?CID=68" target="_blank" rel="noopener noreferrer" class="underline hover:text-[#7D6B5D]">
+        交通部中央氣象署桃園市預報
+      </a>
+    </footer>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastBox" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-2xl bg-[#4A3B32] text-[#FFFBF2] text-xs font-medium shadow-lg"></div>
+
+  <script>
+    const TODAY = '2026-12-02';
+
+    // 1. Grounded Weather Data from CWA (https://www.cwa.gov.tw/V8/C/W/County/County.html?CID=68)
+    const WEATHER_BY_DATE = {
+      '2026-12-02': {
+        weekday: '三',
+        label: '12/02',
+        desc: '晴時多雲',
+        icon: '⛅',
+        dayTemp: '23–30°C',
+        nightTemp: '18–23°C',
+        feelsLike: '20–32°C',
+        uv: '6 高量級',
+        rain: '0%',
+        tip: '白天溫暖舒適，早晚微涼'
+      },
+      '2026-12-03': {
+        weekday: '四',
+        label: '12/03',
+        desc: '晴時多雲',
+        icon: '⛅',
+        dayTemp: '18–27°C',
+        nightTemp: '21–23°C',
+        feelsLike: '20–29°C',
+        uv: '6 高量級',
+        rain: '0%',
+        tip: '晴朗舒適，外出記得防曬'
+      },
+      '2026-12-04': {
+        weekday: '五',
+        label: '12/04',
+        desc: '晴時多雲',
+        icon: '⛅',
+        dayTemp: '21–29°C',
+        nightTemp: '19–23°C',
+        feelsLike: '20–30°C',
+        uv: '5 中量級',
+        rain: '—',
+        tip: '日夜溫差約 8–10 度'
+      },
+      '2026-12-05': {
+        weekday: '六',
+        label: '12/05',
+        desc: '晴時多雲',
+        icon: '⛅',
+        dayTemp: '19–28°C',
+        nightTemp: '19–23°C',
+        feelsLike: '20–30°C',
+        uv: '6 高量級',
+        rain: '—',
+        tip: '週末好天氣，適合出門'
+      },
+      '2026-12-06': {
+        weekday: '日',
+        label: '12/06',
+        desc: '晴時多雲',
+        icon: '⛅',
+        dayTemp: '19–29°C',
+        nightTemp: '18–22°C',
+        feelsLike: '19–30°C',
+        uv: '5 中量級',
+        rain: '—',
+        tip: '早晚偏涼，適時添衣'
+      },
+      '2026-12-07': {
+        weekday: '一',
+        label: '12/07',
+        desc: '晴時多雲',
+        icon: '☀️',
+        dayTemp: '18–30°C',
+        nightTemp: '21–25°C',
+        feelsLike: '19–33°C',
+        uv: '5 中量級',
+        rain: '—',
+        tip: '中午微熱，早晚舒適'
+      },
+      '2026-12-08': {
+        weekday: '二',
+        label: '12/08',
+        desc: '多雲短暫雨',
+        icon: '🌦️',
+        dayTemp: '21–27°C',
+        nightTemp: '21–23°C',
+        feelsLike: '22–30°C',
+        uv: '4 中量級',
+        rain: '短暫雨',
+        tip: '出門建議攜帶折疊傘'
+      }
+    };
+
+    // 2. Grounded Calendar Events for December 2026 (Primary + 家族 + 台灣的節慶假日)
+    const EVENTS = [
+      // 12/01
+      { id: 'e1', date: '2026-12-01', start: '09:00', end: '10:30', title: '公司生產會議', category: 'work', calendar: '家族' },
+      { id: 'e2', date: '2026-12-01', start: '19:00', end: '21:00', title: '中壢社大AI應用課', category: 'course', calendar: '家族' },
+      // 12/02
+      { id: 'e3', date: '2026-12-02', start: '08:30', end: '10:00', title: '產銷會議', category: 'work', calendar: '家族' },
+      { id: 'e4', date: '2026-12-02', start: '14:00', end: '15:30', title: '八德社大戶外休閒課', category: 'course', calendar: '家族' },
+      { id: 'e5', date: '2026-12-02', start: '17:30', end: '18:30', title: '散步', category: 'life', calendar: '家族' },
+      // 12/03
+      { id: 'e6', date: '2026-12-03', start: '09:00', end: '10:00', title: '專案研討', category: 'work', calendar: '家族', note: '日曆顯示為有空狀態' },
+      { id: 'e7', date: '2026-12-03', start: '13:00', end: '14:30', title: '客戶拜訪', category: 'work', calendar: '家族' },
+      { id: 'e8', date: '2026-12-03', start: '19:00', end: '20:00', title: '蘆山園經絡課', category: 'course', calendar: '家族' },
+      // 12/04
+      { id: 'e9', date: '2026-12-04', start: '09:00', end: '10:00', title: '客戶拜訪', category: 'work', calendar: '家族' },
+      { id: 'e10', date: '2026-12-04', start: '14:00', end: '18:00', title: '桃園社大同學來家裡', category: 'life', calendar: '家族' },
+      // 12/05
+      { id: 'e11', date: '2026-12-05', start: '10:00', end: '10:15', title: '每週六整理全球重點財經分析報告', category: 'routine', calendar: '主日曆' },
+      { id: 'e12', date: '2026-12-05', start: '10:00', end: '11:00', title: '每周重點財經分析', category: 'work', calendar: '家族' },
+      { id: 'e13', date: '2026-12-05', start: '13:00', end: '15:00', title: '桃園社大Ｍｅｅｔ會議', category: 'course', calendar: '家族' },
+      { id: 'e14', date: '2026-12-05', start: '20:30', end: '21:30', title: '生命經絡上課資料整理', category: 'course', calendar: '家族' },
+      // 12/06
+      { id: 'e15', date: '2026-12-06', start: '21:00', end: '21:15', title: '每週日整理下週工作排程', category: 'routine', calendar: '主日曆' },
+      // 12/07
+      { id: 'e16', date: '2026-12-07', start: '08:30', end: '16:00', title: '回土城老家', category: 'life', calendar: '家族' },
+      // 12/08
+      { id: 'e17', date: '2026-12-08', start: '19:00', end: '21:00', title: '中壢社大課', category: 'course', calendar: '家族' },
+      // 12/09
+      { id: 'e18', date: '2026-12-09', start: '07:30', end: '17:00', title: '八德社大活動', category: 'course', calendar: '家族' },
+      // 12/11
+      { id: 'e19', date: '2026-12-11', start: '15:00', end: '17:00', title: '桃園社大拍攝', category: 'course', calendar: '家族' },
+      // 12/12
+      { id: 'e20', date: '2026-12-12', start: '10:00', end: '10:15', title: '每週六整理全球重點財經分析報告', category: 'routine', calendar: '主日曆' },
+      { id: 'e21', date: '2026-12-12', start: '10:00', end: '11:30', title: '每周重點財經分析', category: 'work', calendar: '家族' },
+      { id: 'e22', date: '2026-12-12', start: '13:00', end: '16:00', title: '桃園社大ＡＩ課', category: 'course', calendar: '家族' },
+      { id: 'e23', date: '2026-12-12', start: '20:00', end: '21:30', title: '生命經絡資料整理', category: 'course', calendar: '家族' },
+      // 12/13
+      { id: 'e24', date: '2026-12-13', start: '21:00', end: '21:15', title: '每週日整理下週工作排程', category: 'routine', calendar: '主日曆' },
+      // 12/19
+      { id: 'e25', date: '2026-12-19', start: '10:00', end: '10:15', title: '每週六整理全球重點財經分析報告', category: 'routine', calendar: '主日曆' },
+      // 12/20
+      { id: 'e26', date: '2026-12-20', start: '21:00', end: '21:15', title: '每週日整理下週工作排程', category: 'routine', calendar: '主日曆' },
+      // 12/22 Holiday
+      { id: 'h1', date: '2026-12-22', start: '全天', end: '', title: '冬至', category: 'holiday', calendar: '台灣假日', isAllDay: true },
+      // 12/25 Holiday
+      { id: 'h2', date: '2026-12-25', start: '全天', end: '', title: '行憲紀念日（國定假日）', category: 'holiday', calendar: '台灣假日', isAllDay: true },
+      // 12/26
+      { id: 'e27', date: '2026-12-26', start: '10:00', end: '10:15', title: '每週六整理全球重點財經分析報告', category: 'routine', calendar: '主日曆' },
+      // 12/27
+      { id: 'e28', date: '2026-12-27', start: '21:00', end: '21:15', title: '每週日整理下週工作排程', category: 'routine', calendar: '主日曆' }
+    ];
+
+    const CATEGORY_STYLE = {
+      work: { label: '工作會議', bg: 'bg-amber-100/90', text: 'text-amber-900', border: 'border-amber-200', dot: 'bg-amber-500', icon: '💼' },
+      course: { label: '社大課程', bg: 'bg-emerald-100/80', text: 'text-emerald-900', border: 'border-emerald-200', dot: 'bg-emerald-500', icon: '📚' },
+      life: { label: '家庭生活', bg: 'bg-pink-100/80', text: 'text-pink-900', border: 'border-pink-200', dot: 'bg-pink-500', icon: '🏡' },
+      routine: { label: '週期排程', bg: 'bg-violet-100/80', text: 'text-violet-900', border: 'border-violet-200', dot: 'bg-violet-500', icon: '🔄' },
+      holiday: { label: '節慶假日', bg: 'bg-rose-100/80', text: 'text-rose-800', border: 'border-rose-200', dot: 'bg-rose-500', icon: '🏮' }
+    };
+
+    const STORAGE_KEY = 'cream_board_todos_2026_12_v1';
+    let state = {
+      view: 'month', // 'month' | 'week' | 'insights'
+      filter: 'all',
+      search: '',
+      selectedDate: TODAY,
+      todos: loadTodos()
+    };
+
+    function loadTodos() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {}
+      return [];
+    }
+
+    function saveTodos() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.todos));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(box._timer);
+      box._timer = setTimeout(() => box.classList.add('hidden'), 2400);
+    }
+
+    function toMinutes(hhmm) {
+      if (!hhmm || hhmm === '全天') return null;
+      const [h, m] = hhmm.split(':').map(Number);
+      return h * 60 + m;
+    }
+
+    function formatMinutes(mins) {
+      const h = String(Math.floor(mins / 60)).padStart(2, '0');
+      const m = String(mins % 60).padStart(2, '0');
+      return `${h}:${m}`;
+    }
+
+    function getDayEvents(dateStr, applyFilter = false) {
+      return EVENTS.filter(ev => {
+        if (ev.date !== dateStr) return false;
+        if (applyFilter && state.filter !== 'all' && state.filter !== 'free' && ev.category !== state.filter) return false;
+        if (applyFilter && state.search) {
+          const q = state.search.toLowerCase();
+          if (!ev.title.toLowerCase().includes(q) && !dateStr.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function getDayTimedDurationHours(dateStr) {
+      const timed = EVENTS.filter(ev => ev.date === dateStr && !ev.isAllDay);
+      if (timed.length === 0) return 0;
+      const intervals = timed.map(ev => [toMinutes(ev.start), toMinutes(ev.end)]).sort((a, b) => a[0] - b[0]);
+      const merged = [];
+      for (const iv of intervals) {
+        if (!merged.length || iv[0] > merged[merged.length - 1][1]) {
+          merged.push([...iv]);
+        } else {
+          merged[merged.length - 1][1] = Math.max(merged[merged.length - 1][1], iv[1]);
+        }
+      }
+      const totalMins = merged.reduce((sum, iv) => sum + (iv[1] - iv[0]), 0);
+      return +(totalMins / 60).toFixed(1);
+    }
+
+    function getBusyLevel(dateStr) {
+      const timed = EVENTS.filter(ev => ev.date === dateStr && !ev.isAllDay);
+      if (timed.length === 0) return { key: 'free', label: '全日空檔', badgeClass: 'bg-teal-100 text-teal-800', dotClass: 'bg-teal-400', hours: 0 };
+      const hrs = getDayTimedDurationHours(dateStr);
+      if (hrs >= 4 || timed.length >= 3) {
+        return { key: 'busy', label: `忙碌 (${hrs}h)`, badgeClass: 'bg-rose-100 text-rose-800', dotClass: 'bg-rose-400', hours: hrs };
+      }
+      return { key: 'moderate', label: `適中 (${hrs}h)`, badgeClass: 'bg-amber-100 text-amber-800', dotClass: 'bg-amber-400', hours: hrs };
+    }
+
+    function getFreeSlots(dateStr) {
+      const dayStart = 8 * 60 + 30;  // 08:30
+      const dayEnd = 21 * 60 + 30;   // 21:30
+      const timed = EVENTS
+        .filter(ev => ev.date === dateStr && !ev.isAllDay)
+        .map(ev => [Math.max(dayStart, toMinutes(ev.start)), Math.min(dayEnd, toMinutes(ev.end))])
+        .filter(iv => iv[1] > iv[0])
+        .sort((a, b) => a[0] - b[0]);
+
+      const merged = [];
+      for (const iv of timed) {
+        if (!merged.length || iv[0] > merged[merged.length - 1][1]) merged.push([...iv]);
+        else merged[merged.length - 1][1] = Math.max(merged[merged.length - 1][1], iv[1]);
+      }
+
+      const free = [];
+      let cursor = dayStart;
+      for (const iv of merged) {
+        if (iv[0] - cursor >= 30) free.push(`${formatMinutes(cursor)}–${formatMinutes(iv[0])}`);
+        cursor = Math.max(cursor, iv[1]);
+      }
+      if (dayEnd - cursor >= 30) free.push(`${formatMinutes(cursor)}–${formatMinutes(dayEnd)}`);
+      return free;
+    }
+
+    function getWeekdayZh(dateStr) {
+      const names = ['日', '一', '二', '三', '四', '五', '六'];
+      const d = new Date(dateStr + 'T00:00:00+08:00');
+      return names[d.getDay()];
+    }
+
+    function renderWeatherStrip() {
+      const container = document.getElementById('weatherStrip');
+      container.innerHTML = Object.entries(WEATHER_BY_DATE).map(([dateStr, w]) => {
+        const isToday = dateStr === TODAY;
+        const isSelected = dateStr === state.selectedDate;
+        return `
+          <button type="button" data-select-date="${dateStr}"
+            class="text-left rounded-2xl p-3 border transition cursor-pointer ${
+              isSelected
+                ? 'bg-amber-50 border-[#E08E55] ring-2 ring-amber-200/70'
+                : 'bg-[#FFFBF2] border-[#EFE2CE] hover:bg-amber-50/70'
+            }">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold ${isToday ? 'text-[#D97706]' : 'text-[#4A3B32]'}">
+                ${w.label} (${w.weekday})${isToday ? '・今' : ''}
+              </span>
+              <span class="text-xl">${w.icon}</span>
+            </div>
+            <div class="text-xs font-semibold text-[#5C4A3E] mt-1">${w.desc}</div>
+            <div class="mt-1.5 space-y-0.5 text-[11px] text-[#7D6B5D]">
+              <div>☀️ 白天 <span class="font-semibold text-[#C2410C]">${w.dayTemp}</span></div>
+              <div>🌙 晚上 <span class="font-semibold text-[#0369A1]">${w.nightTemp}</span></div>
+              <div class="text-[10px] text-[#9A8574]">體感 ${w.feelsLike} · UV ${w.uv}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderCalendar() {
+      const grid = document.getElementById('calendarGrid');
+      // 2026-12-01 is Tuesday (getDay() = 2). Monday-first grid -> 1 leading empty cell.
+      let html = `<div class="rounded-2xl bg-[#FFF8EC]/40 border border-dashed border-[#EFE2CE]/70 min-h-[118px] hidden sm:flex items-center justify-center text-[11px] text-[#C5B4A2]">11/30</div>`;
+
+      for (let day = 1; day <= 31; day++) {
+        const dd = String(day).padStart(2, '0');
+        const dateStr = `2026-12-${dd}`;
+        const busy = getBusyLevel(dateStr);
+        const weather = WEATHER_BY_DATE[dateStr];
+        const allEvents = getDayEvents(dateStr, false);
+        const filteredEvents = getDayEvents(dateStr, true);
+        const isToday = dateStr === TODAY;
+        const isSelected = dateStr === state.selectedDate;
+        const isFreeFilterHide = state.filter === 'free' && busy.key !== 'free';
+        const isSearchDim = state.search && filteredEvents.length === 0;
+        const dimmed = isFreeFilterHide || isSearchDim;
+
+        const showList = state.filter === 'all' || state.filter === 'free' ? allEvents : filteredEvents;
+
+        html += `
+          <div data-select-date="${dateStr}"
+               class="cal-cell cursor-pointer rounded-2xl p-2 sm:p-2.5 border bg-white/90 border-[#EFE2CE] flex flex-col justify-between ${
+                 isSelected ? 'cal-cell-selected' : ''
+               } ${dimmed ? 'opacity-35' : ''}">
+            <div>
+              <div class="flex items-center justify-between gap-1 mb-1">
+                <div class="flex items-center gap-1">
+                  <span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold ${
+                    isToday ? 'bg-[#E08E55] text-white' : 'text-[#4A3B32]'
+                  }">${day}</span>
+                  ${weather ? `<span title="桃園 ${weather.desc} ${weather.dayTemp}" class="text-xs leading-none">${weather.icon}</span>` : ''}
+                </div>
+                <span class="w-2 h-2 rounded-full ${busy.dotClass}" title="${busy.label}"></span>
+              </div>
+
+              ${weather ? `
+                <div class="text-[10px] text-[#8C7A6B] bg-[#FFF8EC] rounded-md px-1.5 py-0.5 mb-1 truncate">
+                  ${weather.dayTemp}
+                </div>
+              ` : ''}
+
+              <div class="space-y-1">
+                ${showList.slice(0, 3).map(ev => {
+                  const st = CATEGORY_STYLE[ev.category];
+                  return `
+                    <div class="px-1.5 py-0.5 rounded-md text-[10px] font-medium truncate border ${st.bg} ${st.text} ${st.border}" title="${ev.start} ${ev.title}">
+                      ${ev.isAllDay ? st.icon : ev.start} ${ev.title}
+                    </div>
+                  `;
+                }).join('')}
+                ${showList.length > 3 ? `<div class="text-[10px] text-[#8C7A6B] font-medium pl-1">+ 還有 ${showList.length - 3} 項</div>` : ''}
+                ${allEvents.length === 0 ? `<div class="text-[10px] text-teal-700/80 bg-teal-50/70 border border-dashed border-teal-200 rounded-md px-1.5 py-0.5 text-center mt-1">🌿 空檔日</div>` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // Trailing empty cells to complete 5 weeks (35 cells: 1 + 31 = 32 -> 3 trailing)
+      for (let i = 1; i <= 3; i++) {
+        html += `<div class="rounded-2xl bg-[#FFF8EC]/40 border border-dashed border-[#EFE2CE]/70 min-h-[118px] hidden sm:flex items-center justify-center text-[11px] text-[#C5B4A2]">01/0${i}</div>`;
+      }
+
+      grid.innerHTML = html;
+    }
+
+    function renderWeekView() {
+      const container = document.getElementById('viewWeek');
+      const weekDates = Object.keys(WEATHER_BY_DATE);
+      container.innerHTML = `
+        <div class="cream-card rounded-3xl p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h2 class="text-base font-bold text-[#4A3B32]">🌤️ 本週（12/02 – 12/08）每日排程與桃園氣象預報</h2>
+            <span class="text-xs text-[#8C7A6B]">資料來源：Google Calendar + 交通部中央氣象署</span>
+          </div>
+          <div class="space-y-3">
+            ${weekDates.map(dateStr => {
+              const w = WEATHER_BY_DATE[dateStr];
+              const evs = getDayEvents(dateStr, true);
+              const busy = getBusyLevel(dateStr);
+              const freeSlots = getFreeSlots(dateStr);
+              const isToday = dateStr === TODAY;
+
+              return `
+                <div data-select-date="${dateStr}" class="cursor-pointer rounded-2xl p-4 border transition ${
+                  isToday ? 'bg-amber-50/60 border-[#E08E55]' : 'bg-[#FFFDF9] border-[#EFE2CE] hover:border-amber-300'
+                }">
+                  <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 pb-3 border-b border-[#EFE2CE]/80">
+                    <div class="flex items-center gap-2.5">
+                      <span class="text-base font-bold text-[#4A3B32]">${w.label}（週${w.weekday}）</span>
+                      ${isToday ? '<span class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-[#E08E55] text-white">今天</span>' : ''}
+                      <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full ${busy.badgeClass}">${busy.label}</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 text-xs bg-[#FFF6E5] px-3 py-1.5 rounded-xl border border-[#EFE2CE]">
+                      <span class="text-base">${w.icon}</span>
+                      <span class="font-semibold text-[#4A3B32]">桃園：${w.desc}</span>
+                      <span class="text-[#C2410C] font-semibold">白天 ${w.dayTemp}</span>
+                      <span class="text-[#0369A1] font-semibold">晚上 ${w.nightTemp}</span>
+                      <span class="text-[#8C7A6B]">體感 ${w.feelsLike} · UV ${w.uv}</span>
+                    </div>
+                  </div>
+
+                  <div class="mt-3 grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div>
+                      <div class="text-xs font-semibold text-[#7D6B5D] mb-1.5">📅 已安排行程</div>
+                      ${evs.length ? `
+                        <div class="space-y-1.5">
+                          ${evs.map(ev => {
+                            const st = CATEGORY_STYLE[ev.category];
+                            return `
+                              <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border ${st.bg} ${st.border}">
+                                <div class="min-w-0">
+                                  <div class="text-xs font-bold ${st.text} truncate">${st.icon} ${ev.title}</div>
+                                  <div class="text-[11px] opacity-80">${ev.start} – ${ev.end} · ${ev.calendar}</div>
+                                </div>
+                              </div>
+                            `;
+                          }).join('')}
+                        </div>
+                      ` : `<div class="text-xs text-teal-700 bg-teal-50/70 border border-dashed border-teal-200 rounded-xl px-3 py-2">🌿 本日無會議，適合安排彈性工作或休息</div>`}
+                    </div>
+                    <div>
+                      <div class="text-xs font-semibold text-[#7D6B5D] mb-1.5">🕊️ 可運用空檔（08:30–21:30）</div>
+                      <div class="flex flex-wrap gap-1.5">
+                        ${freeSlots.map(s => `<span class="px-2.5 py-1 rounded-lg text-xs bg-white border border-[#EFE2CE] text-[#5C4A3E]">${s}</span>`).join('')}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderInsightsView() {
+      const container = document.getElementById('viewInsights');
+      const dayStats = [];
+      for (let d = 1; d <= 31; d++) {
+        const dateStr = `2026-12-${String(d).padStart(2, '0')}`;
+        const busy = getBusyLevel(dateStr);
+        const evs = EVENTS.filter(e => e.date === dateStr && !e.isAllDay);
+        dayStats.push({ dateStr, day: d, weekday: getWeekdayZh(dateStr), ...busy, count: evs.length, events: evs });
+      }
+      const busyDays = dayStats.filter(d => d.key === 'busy').sort((a, b) => b.hours - a.hours);
+      const freeDays = dayStats.filter(d => d.key === 'free');
+
+      container.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="cream-card rounded-3xl p-5">
+            <h3 class="text-base font-bold text-[#4A3B32] mb-1">🔥 本月比較忙碌的日子（≥ 4 小時或 ≥ 3 筆）</h3>
+            <p class="text-xs text-[#8C7A6B] mb-3">建議提前準備會議資料與交通時間</p>
+            <div class="space-y-2.5">
+              ${busyDays.map(d => `
+                <div data-select-date="${d.dateStr}" class="cursor-pointer p-3 rounded-2xl bg-rose-50/60 border border-rose-200 hover:bg-rose-50 transition">
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="text-sm font-bold text-rose-900">12/${String(d.day).padStart(2, '0')}（週${d.weekday}）</span>
+                    <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-rose-200/80 text-rose-900">${d.count} 項 · ${d.hours} 小時</span>
+                  </div>
+                  <div class="text-xs text-rose-800/90 space-y-0.5">
+                    ${d.events.map(e => `<div>• ${e.start}–${e.end} ${e.title}</div>`).join('')}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="cream-card rounded-3xl p-5">
+            <h3 class="text-base font-bold text-[#4A3B32] mb-1">🌿 本月沒有安排行程的日期（共 ${freeDays.length} 天）</h3>
+            <p class="text-xs text-[#8C7A6B] mb-3">點擊任一天可查看當日完整空檔與節慶標記</p>
+            <div class="flex flex-wrap gap-2 mb-4">
+              ${freeDays.map(d => {
+                const holiday = EVENTS.find(e => e.date === d.dateStr && e.isAllDay);
+                return `
+                  <button type="button" data-select-date="${d.dateStr}"
+                    class="px-3 py-2 rounded-xl text-xs font-semibold border transition ${
+                      holiday
+                        ? 'bg-rose-50 border-rose-200 text-rose-800 hover:bg-rose-100'
+                        : 'bg-teal-50/80 border-teal-200 text-teal-800 hover:bg-teal-100'
+                    }">
+                    12/${String(d.day).padStart(2, '0')} (週${d.weekday})${holiday ? ` · ${holiday.title.replace('（國定假日）','')}` : ''}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            <div class="p-3.5 rounded-2xl bg-[#FFF6E5] border border-[#EFE2CE] text-xs text-[#5C4A3E] space-y-1.5">
+              <div class="font-bold text-[#4A3B32]">💡 空檔集中區間觀察</div>
+              <div>• <strong>12/14 (一) – 12/18 (五)</strong>：連續 5 天平日完全空檔</div>
+              <div>• <strong>12/21 (一) – 12/25 (五)</strong>：整週無會議（含 12/22 冬至、12/25 行憲紀念日）</div>
+              <div>• <strong>12/28 (一) – 12/31 (四)</strong>：月底連續 4 天完全空檔</div>
+              <div>• <strong>每週日白天</strong>：僅晚間 21:00–21:15 固定整理下週排程</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDayDetail() {
+      const dateStr = state.selectedDate;
+      const [, month, day] = dateStr.split('-');
+      const weekday = getWeekdayZh(dateStr);
+      const isToday = dateStr === TODAY;
+      const busy = getBusyLevel(dateStr);
+      const evs = getDayEvents(dateStr, false);
+      const weather = WEATHER_BY_DATE[dateStr];
+      const freeSlots = getFreeSlots(dateStr);
+
+      document.getElementById('detailDateSub').textContent = `2026 年 ${Number(month)} 月${isToday ? ' · 今天' : ''}`;
+      document.getElementById('detailDateTitle').textContent = `${month}/${day}（週${weekday}）`;
+      const badge = document.getElementById('detailBusyBadge');
+      badge.textContent = busy.label;
+      badge.className = `px-2.5 py-1 rounded-full text-xs font-semibold ${busy.badgeClass}`;
+
+      const weatherBox = document.getElementById('detailWeatherBox');
+      if (weather) {
+        weatherBox.innerHTML = `
+          <div class="rounded-2xl p-3.5 bg-gradient-to-r from-[#FFF6E5] to-[#FFFBF2] border border-[#EFE2CE]">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="text-2xl">${weather.icon}</span>
+                <div>
+                  <div class="text-xs font-bold text-[#4A3B32]">桃園天氣：${weather.desc}</div>
+                  <div class="text-[11px] text-[#8C7A6B]">${weather.tip}</div>
+                </div>
+              </div>
+              <div class="text-right text-xs">
+                <div class="font-bold text-[#C2410C]">${weather.dayTemp}</div>
+                <div class="text-[11px] text-[#0369A1]">夜 ${weather.nightTemp}</div>
+              </div>
+            </div>
+            <div class="mt-2 pt-2 border-t border-[#EFE2CE]/80 flex items-center justify-between text-[11px] text-[#7D6B5D]">
+              <span>體感溫度：${weather.feelsLike}</span>
+              <span>紫外線：${weather.uv}</span>
+            </div>
+          </div>
+        `;
+      } else {
+        weatherBox.innerHTML = `
+          <div class="rounded-2xl px-3.5 py-2.5 bg-[#FFFBF2] border border-dashed border-[#E6D6C0] text-xs text-[#9A8574]">
+            ☁️ 中央氣象署一週預報涵蓋至 12/08，此日期尚未發布逐日溫度預報。
+          </div>
+        `;
+      }
+
+      const listEl = document.getElementById('detailEventsList');
+      if (evs.length === 0) {
+        listEl.innerHTML = `
+          <div class="rounded-2xl p-4 bg-teal-50/60 border border-dashed border-teal-200 text-center">
+            <div class="text-xl mb-1">🍵</div>
+            <div class="text-xs font-semibold text-teal-800">這一天沒有安排會議或行程</div>
+            <div class="text-[11px] text-teal-700/80 mt-0.5">可以安排深度工作、運動或好好休息</div>
+          </div>
+        `;
+      } else {
+        listEl.innerHTML = evs.map(ev => {
+          const st = CATEGORY_STYLE[ev.category];
+          return `
+            <div class="rounded-2xl p-3 border ${st.bg} ${st.border}">
+              <div class="flex items-start justify-between gap-2">
+                <div class="text-xs font-bold ${st.text}">${st.icon} ${ev.title}</div>
+                <span class="text-[10px] px-2 py-0.5 rounded-full bg-white/75 ${st.text} font-medium shrink-0">${ev.calendar}</span>
+              </div>
+              <div class="text-[11px] ${st.text} opacity-85 mt-1">
+                🕒 ${ev.isAllDay ? '全天節慶' : `${ev.start} – ${ev.end}`}
+                ${ev.note ? ` · ${ev.note}` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const freeEl = document.getElementById('detailFreeSlots');
+      freeEl.innerHTML = freeSlots.length
+        ? freeSlots.map(s => `<span class="px-2.5 py-1 rounded-xl text-[11px] font-medium bg-[#FFF6E5] text-[#5C4A3E] border border-[#EFE2CE]">${s}</span>`).join('')
+        : `<span class="text-xs text-[#8C7A6B]">本日白天時段已排滿</span>`;
+    }
+
+    function renderTodos() {
+      const listEl = document.getElementById('todoList');
+      const pendingCount = state.todos.filter(t => !t.done).length;
+      document.getElementById('statPendingTodos').textContent = `${pendingCount} 筆`;
+      document.getElementById('statTodoSub').textContent = state.todos.length
+        ? `共 ${state.todos.length} 筆自訂待辦`
+        : 'Google Tasks 目前為空';
+
+      if (state.todos.length === 0) {
+        listEl.innerHTML = `
+          <div class="rounded-2xl p-4 bg-[#FFFBF2] border border-dashed border-[#E6D6C0] text-center">
+            <div class="text-lg mb-1">🌸</div>
+            <div class="text-xs font-medium text-[#7D6B5D]">目前尚無待辦截止事項</div>
+            <div class="text-[11px] text-[#A89686] mt-0.5">可在上方輸入待辦並設定截止日</div>
+          </div>
+        `;
+        return;
+      }
+
+      const sorted = [...state.todos].sort((a, b) => {
+        if (a.done !== b.done) return a.done ? 1 : -1;
+        return a.due.localeCompare(b.due);
+      });
+
+      const todayMs = new Date(TODAY + 'T00:00:00+08:00').getTime();
+      const prioBadge = {
+        high: '<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-semibold">高</span>',
+        mid: '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-semibold">一般</span>',
+        low: '<span class="px-1.5 py-0.5 rounded bg-teal-100 text-teal-800 text-[10px] font-semibold">低</span>'
+      };
+
+      listEl.innerHTML = sorted.map(t => {
+        const diffDays = Math.round((new Date(t.due + 'T00:00:00+08:00').getTime() - todayMs) / 86400000);
+        let dueText = `${t.due.slice(5)}`;
+        let dueCls = 'text-[#8C7A6B]';
+        if (!t.done) {
+          if (diffDays < 0) { dueText = `已逾期 ${Math.abs(diffDays)} 天`; dueCls = 'text-rose-600 font-bold'; }
+          else if (diffDays === 0) { dueText = '今天截止！'; dueCls = 'text-rose-600 font-bold'; }
+          else if (diffDays <= 3) { dueText = `剩 ${diffDays} 天 (${t.due.slice(5)})`; dueCls = 'text-amber-700 font-bold'; }
+          else { dueText = `剩 ${diffDays} 天 (${t.due.slice(5)})`; }
+        }
+        return `
+          <div class="flex items-start justify-between gap-2 p-2.5 rounded-2xl border transition ${
+            t.done ? 'bg-[#FAF6F0] border-[#EFE2CE] opacity-60' : 'bg-white border-[#EFE2CE]'
+          }">
+            <label class="flex items-start gap-2.5 cursor-pointer min-w-0 flex-1">
+              <input type="checkbox" data-toggle-todo="${t.id}" ${t.done ? 'checked' : ''}
+                     class="mt-0.5 w-4 h-4 rounded accent-[#E08E55] cursor-pointer" />
+              <div class="min-w-0">
+                <div class="text-xs font-semibold text-[#4A3B32] ${t.done ? 'line-through' : ''} break-words">
+                  ${prioBadge[t.priority] || ''} ${escapeHtml(t.title)}
+                </div>
+                <div class="text-[11px] ${dueCls} mt-0.5">⏰ ${dueText}</div>
+              </div>
+            </label>
+            <button type="button" data-delete-todo="${t.id}" title="刪除"
+                    class="text-xs text-[#B8A696] hover:text-rose-600 px-1.5 py-0.5 rounded-lg">✕</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function updateViewButtons() {
+      const map = {
+        month: document.getElementById('btnViewMonth'),
+        week: document.getElementById('btnViewWeek'),
+        insights: document.getElementById('btnViewInsights')
+      };
+      Object.entries(map).forEach(([k, btn]) => {
+        if (k === state.view) {
+          btn.className = 'cream-pill px-3.5 py-2 rounded-xl text-sm font-semibold bg-[#E08E55] text-white shadow-sm';
+        } else {
+          btn.className = 'cream-pill px-3.5 py-2 rounded-xl text-sm font-semibold bg-[#FFF6E5] text-[#6B5647] border border-[#EFE2CE] hover:bg-amber-100/70';
+        }
+      });
+
+      document.getElementById('viewMonth').classList.toggle('hidden', state.view !== 'month');
+      document.getElementById('viewWeek').classList.toggle('hidden', state.view !== 'week');
+      document.getElementById('viewInsights').classList.toggle('hidden', state.view !== 'insights');
+    }
+
+    function updateFilterButtons() {
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        const active = btn.dataset.filter === state.filter;
+        btn.classList.toggle('ring-2', active);
+        btn.classList.toggle('ring-[#E08E55]', active);
+      });
+    }
+
+    function renderAll() {
+      updateViewButtons();
+      updateFilterButtons();
+      renderWeatherStrip();
+      renderCalendar();
+      renderWeekView();
+      renderInsightsView();
+      renderDayDetail();
+      renderTodos();
+    }
+
+    // Event Listeners
+    document.getElementById('btnViewMonth').addEventListener('click', () => { state.view = 'month'; renderAll(); });
+    document.getElementById('btnViewWeek').addEventListener('click', () => { state.view = 'week'; renderAll(); });
+    document.getElementById('btnViewInsights').addEventListener('click', () => { state.view = 'insights'; renderAll(); });
+
+    document.getElementById('filterPills').addEventListener('click', e => {
+      const btn = e.target.closest('.filter-btn');
+      if (!btn) return;
+      state.filter = btn.dataset.filter;
+      renderAll();
+    });
+
+    document.getElementById('searchInput').addEventListener('input', e => {
+      state.search = e.target.value.trim();
+      renderAll();
+    });
+
+    document.body.addEventListener('click', e => {
+      const dateEl = e.target.closest('[data-select-date]');
+      if (dateEl) {
+        state.selectedDate = dateEl.dataset.selectDate;
+        renderWeatherStrip();
+        renderCalendar();
+        renderDayDetail();
+        return;
+      }
+      const delBtn = e.target.closest('[data-delete-todo]');
+      if (delBtn) {
+        const id = delBtn.dataset.deleteTodo;
+        state.todos = state.todos.filter(t => t.id !== id);
+        saveTodos();
+        renderTodos();
+        showToast('已刪除待辦事項');
+      }
+    });
+
+    document.getElementById('todoList').addEventListener('change', e => {
+      const chk = e.target.closest('[data-toggle-todo]');
+      if (!chk) return;
+      const id = chk.dataset.toggleTodo;
+      const item = state.todos.find(t => t.id === id);
+      if (item) {
+        item.done = chk.checked;
+        saveTodos();
+        renderTodos();
+      }
+    });
+
+    document.getElementById('todoForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const titleInput = document.getElementById('todoTitleInput');
+      const dateInput = document.getElementById('todoDateInput');
+      const prioInput = document.getElementById('todoPriorityInput');
+      const title = titleInput.value.trim();
+      if (!title) return;
+      state.todos.push({
+        id: 't_' + Date.now(),
+        title,
+        due: dateInput.value || TODAY,
+        priority: prioInput.value || 'mid',
+        done: false
+      });
+      titleInput.value = '';
+      saveTodos();
+      renderTodos();
+      showToast('已新增待辦事項 ✨');
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
